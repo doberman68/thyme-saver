@@ -19,6 +19,8 @@ pnpm build        # standalone server in .next/standalone
 pnpm fixtures:save <name> <url> [--expect-none]   # save a real page as a fixture, minus reader comments
 ```
 
+Saved pages (`tests/fixtures/*.html`) are other sites' content, so they are gitignored. Without them, `pnpm test` skips the real-page tests; re-save them from the URLs in `tests/fixtures/manifest.json`.
+
 ## API
 
 - `GET /api/extract?url=<recipe-url>` → `Recipe` JSON, or `{ error, message }` with codes `INVALID_URL`, `BLOCKED_HOST`, `FETCH_FAILED`, `TIMEOUT`, `NO_RECIPE_FOUND`, `RATE_LIMITED`, `SITE_OPTED_OUT`

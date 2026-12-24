@@ -1,1 +1,485 @@
-[]
+[
+  {
+    "name": "budgetbytes-chicken-pot-pie",
+    "url": "https://www.budgetbytes.com/chicken-pot-pie/",
+    "savedAt": "2026-12-24",
+    "expect": {
+      "method": "jsonld",
+      "title": "Chicken Pot Pie",
+      "ingredients": 16,
+      "steps": 14,
+      "yield": {
+        "amount": 8,
+        "unit": "servings"
+      },
+      "totalMin": 90,
+      "imageUrl": "https://www.budgetbytes.com/wp-content/uploads/2022/08/Chicken-Pot-Pie-open.jpg",
+      "ingredientSections": [
+        "Double Pie Crust (see notes)",
+        "Chicken Pot Pie Filling"
+      ],
+      "stepSections": [
+        "Homemade Pie Crust Instructions",
+        "Chicken Pot Pie Instructions"
+      ],
+      "lines": {
+        "2¾ cups all-purpose flour (plus more for dusting, (spoon and level) $0.37)": {
+          "quantity": 2.75,
+          "unit": "cups",
+          "name": "all-purpose flour",
+          "note": "plus more for dusting, (spoon and level)"
+        },
+        "1 yellow onion ($0.70)": {
+          "quantity": 1,
+          "name": "yellow onion",
+          "note": null,
+          "section": "Chicken Pot Pie Filling"
+        }
+      },
+      "timers": {
+        "14": 3000
+      }
+    }
+  },
+  {
+    "name": "budgetbytes-pesto-pasta",
+    "url": "https://www.budgetbytes.com/one-pot-creamy-pesto-chicken-pasta/",
+    "savedAt": "2026-12-24",
+    "expect": {
+      "method": "jsonld",
+      "title": "One Pot Creamy Pesto Chicken Pasta",
+      "ingredients": 13,
+      "steps": 6,
+      "yield": {
+        "amount": 4,
+        "unit": "servings"
+      },
+      "totalMin": 25,
+      "imageUrl": "https://www.budgetbytes.com/wp-content/uploads/2019/10/Creamy-Pesto-Chicken-Pasta-close-plate.jpg",
+      "ingredientSections": [
+        "Optional Add-Ins"
+      ],
+      "lines": {
+        "1 lb. boneless, skinless chicken breast ($6.25)": {
+          "quantity": 1,
+          "name": "boneless, skinless chicken breast",
+          "note": null
+        }
+      }
+    }
+  },
+  {
+    "name": "pinchofyum-chocolate-chip-cookies",
+    "url": "https://pinchofyum.com/the-best-soft-chocolate-chip-cookies",
+    "savedAt": "2026-12-24",
+    "expect": {
+      "method": "jsonld",
+      "title": "The Best Soft Chocolate Chip Cookies",
+      "ingredients": 9,
+      "steps": 5,
+      "yield": {
+        "amount": 12,
+        "unit": "cookies"
+      },
+      "totalMin": 20,
+      "imageUrl": "https://pinchofyum.com/tachyon/Chocolate-Chip-Cookies-Recipe.jpg",
+      "timers": {
+        "1": 40,
+        "4": 660
+      }
+    }
+  },
+  {
+    "name": "loveandlemons-cinnamon-rolls",
+    "url": "https://www.loveandlemons.com/cinnamon-rolls/",
+    "savedAt": "2026-12-24",
+    "expect": {
+      "method": "jsonld",
+      "title": "Cinnamon Rolls",
+      "ingredients": 15,
+      "steps": 10,
+      "yield": {
+        "amount": 12,
+        "unit": "rolls"
+      },
+      "totalMin": 180,
+      "imageUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2025/12/cinnamon-roll-recipe.jpg",
+      "ingredientSections": [
+        "For the yeast",
+        "Dough",
+        "Filling",
+        "Glaze",
+        "Other Frosting Options (instead of the glaze)"
+      ],
+      "lines": {
+        "3 to 4 tablespoons milk": {
+          "quantity": 3,
+          "quantityMax": 4,
+          "unit": "tablespoons",
+          "section": "Glaze"
+        },
+        "1 (¼-ounce) package instant yeast (or active dry yeast*)": {
+          "quantity": 1,
+          "unit": "package",
+          "name": "instant yeast"
+        }
+      },
+      "timers": {
+        "10": 1800
+      }
+    }
+  },
+  {
+    "name": "loveandlemons-veggie-burger",
+    "url": "https://www.loveandlemons.com/best-veggie-burger-recipe/",
+    "savedAt": "2026-12-24",
+    "expect": {
+      "method": "jsonld",
+      "title": "Best Veggie Burger",
+      "ingredients": 17,
+      "steps": 8,
+      "yield": {
+        "amount": 8,
+        "unit": "servings"
+      },
+      "totalMin": 140,
+      "imageUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2018/06/veggie-burger-2.jpg",
+      "lines": {
+        "2 shallots (chopped (⅔ cup))": {
+          "quantity": 2,
+          "name": "shallots",
+          "note": "chopped (⅔ cup)"
+        }
+      }
+    }
+  },
+  {
+    "name": "foodnetwork-mac-and-cheese",
+    "url": "https://www.foodnetwork.com/recipes/alton-brown/baked-macaroni-and-cheese-recipe-1939524",
+    "savedAt": "2026-12-24",
+    "expect": {
+      "method": "jsonld",
+      "title": "Baked Macaroni and Cheese",
+      "ingredients": 14,
+      "steps": 6,
+      "yield": {
+        "amount": 6,
+        "unit": "servings"
+      },
+      "totalMin": 65,
+      "imageUrl": "https://food.fnr.sndimg.com/content/dam/images/food/fullset/2011/6/6/0/EA1E10_Baked-Macaraoni-and-Cheese_s4x3.jpg.rend.hgtvcom.1280.1280.suffix/1382540004120.webp",
+      "ingredientSections": [
+        "Topping"
+      ],
+      "lines": {
+        "1 cup panko bread crumbs": {
+          "section": "Topping"
+        },
+        "1 bay leaf": {
+          "section": null
+        }
+      }
+    }
+  },
+  {
+    "name": "foodnetwork-roast-chicken",
+    "url": "https://www.foodnetwork.com/recipes/ina-garten/perfect-roast-chicken-recipe-1940592",
+    "savedAt": "2026-12-24",
+    "expect": {
+      "method": "jsonld",
+      "title": "Perfect Roast Chicken",
+      "ingredients": 11,
+      "steps": 3,
+      "yield": {
+        "amount": 8,
+        "unit": "servings"
+      },
+      "totalMin": 130,
+      "imageUrl": "https://food.fnr.sndimg.com/content/dam/images/food/fullset/2011/11/23/0/FN_perfect-chicken-014_s4x3.jpg.rend.hgtvcom.1280.1280.suffix/1384540895467.webp",
+      "timers": {
+        "3": 5400
+      }
+    }
+  },
+  {
+    "name": "smittenkitchen-tomato-corn-pie",
+    "url": "https://smittenkitchen.com/2009/08/tomato-and-corn-pie/",
+    "savedAt": "2026-12-24",
+    "expect": {
+      "method": "microdata",
+      "title": "Tomato and Corn Pie",
+      "ingredients": 15,
+      "steps": 11,
+      "yield": {
+        "amount": 8,
+        "unit": "servings"
+      },
+      "totalMin": 90,
+      "imageUrl": "https://i0.wp.com/smittenkitchen.com/wp-content/uploads/2009/08/tomato-and-corn-pie-1-1-scaled.jpg?fit=1200%2C800&quality=89&ssl=1",
+      "ingredientSections": [
+        "Crust",
+        "Filling and assembly"
+      ],
+      "lines": {
+        "3/4 cup (175 ml) whole milk": {
+          "quantity": 0.75,
+          "unit": "cup",
+          "name": "whole milk",
+          "note": "175 ml",
+          "section": "Crust"
+        }
+      },
+      "timers": {
+        "8": 2100
+      }
+    }
+  },
+  {
+    "name": "smittenkitchen-irish-cream",
+    "url": "https://smittenkitchen.com/2016/12/homemade-irish-cream/",
+    "savedAt": "2026-12-24",
+    "expect": {
+      "method": "microdata",
+      "title": "Homemade Irish Cream",
+      "ingredients": 5,
+      "steps": 2,
+      "yield": {
+        "amount": 3.75,
+        "unit": "cups"
+      },
+      "totalMin": 5,
+      "imageUrl": "https://i0.wp.com/smittenkitchen.com/wp-content/uploads//2016/12/homemade-irish-cream.jpg?fit=1200%2C800&quality=89&ssl=1"
+    }
+  },
+  {
+    "name": "kingarthur-birthday-cake",
+    "url": "https://www.kingarthurbaking.com/recipes/classic-birthday-cake-recipe",
+    "savedAt": "2026-12-24",
+    "expect": {
+      "method": "jsonld",
+      "title": "Classic Birthday Cake",
+      "ingredients": 16,
+      "steps": 22,
+      "yield": {
+        "amount": 16,
+        "unit": "servings"
+      },
+      "totalMin": 180,
+      "imageUrl": "https://www.kingarthurbaking.com/sites/default/files/recipe_legacy/9918-3-large.jpg",
+      "ingredientSections": [
+        "Cake",
+        "Frosting"
+      ],
+      "lines": {
+        "1 cup (227g) milk, (whole milk preferred)": {
+          "name": "milk",
+          "note": "227g; whole milk preferred",
+          "section": "Cake"
+        }
+      }
+    }
+  },
+  {
+    "name": "kingarthur-no-knead-bread",
+    "url": "https://www.kingarthurbaking.com/recipes/no-knead-crusty-white-bread-recipe",
+    "savedAt": "2026-12-24",
+    "expect": {
+      "method": "jsonld",
+      "title": "No-Knead Crusty White Bread",
+      "ingredients": 4,
+      "steps": 17,
+      "yield": {
+        "amount": 3,
+        "unit": "loaves"
+      },
+      "totalMin": 335,
+      "imageUrl": "https://www.kingarthurbaking.com/sites/default/files/2026-02/No-Knead-Crusty-White-Bread-12.jpg"
+    }
+  },
+  {
+    "name": "food-com-banana-bread",
+    "url": "https://www.food.com/recipe/best-banana-bread-2886",
+    "savedAt": "2026-12-24",
+    "expect": {
+      "method": "jsonld",
+      "title": "Best Banana Bread",
+      "ingredients": 8,
+      "steps": 10,
+      "yield": {
+        "amount": 1,
+        "unit": "loaf"
+      },
+      "totalMin": 70,
+      "imageUrl": "https://img.sndimg.com/food/image/upload/q_92,fl_progressive,w_1200,c_scale/v1/img/recipes/28/86/wBZxNua1T8yfDwbfo9Fz_0S9A9315.jpg"
+    }
+  },
+  {
+    "name": "tasteofhome-lasagna",
+    "url": "https://www.tasteofhome.com/recipes/best-lasagna/",
+    "savedAt": "2026-12-24",
+    "expect": {
+      "method": "jsonld",
+      "title": "Best Lasagna",
+      "ingredients": 18,
+      "steps": 5,
+      "yield": {
+        "amount": 12,
+        "unit": "servings"
+      },
+      "totalMin": 110,
+      "imageUrl": "https://www.tasteofhome.com/wp-content/uploads/2025/07/Best-Lasagna_EXPS_ATBBZ25_36333_DR_07_01_2b.jpg",
+      "lines": {
+        "1-1/4 pounds bulk Italian sausage": {
+          "quantity": 1.25,
+          "quantityMax": null,
+          "unit": "pounds",
+          "name": "bulk Italian sausage"
+        },
+        "2 to 3 tablespoons sugar": {
+          "quantity": 2,
+          "quantityMax": 3
+        },
+        "3 tablespoons plus 1/4 cup minced fresh parsley, divided": {
+          "quantity": null,
+          "unit": null,
+          "name": "minced fresh parsley"
+        }
+      }
+    }
+  },
+  {
+    "name": "tasteofhome-chili",
+    "url": "https://www.tasteofhome.com/recipes/the-best-ever-chili/",
+    "savedAt": "2026-12-24",
+    "expect": {
+      "method": "jsonld",
+      "title": "Chili",
+      "ingredients": 23,
+      "steps": 4,
+      "yield": {
+        "amount": 8,
+        "unit": "servings"
+      },
+      "totalMin": 100,
+      "imageUrl": "https://www.tasteofhome.com/wp-content/uploads/2018/08/The-Best-Ever-Chili_EXPS_THN18_226382_D06_01_1b.jpg",
+      "lines": {
+        "1 bottle (12 ounces) beer": {
+          "quantity": 1,
+          "unit": "bottle",
+          "name": "beer"
+        },
+        "1-1/2 teaspoons smoked paprika": {
+          "quantity": 1.5,
+          "quantityMax": null
+        }
+      }
+    }
+  },
+  {
+    "name": "sallysbaking-apple-pie",
+    "url": "https://sallysbakingaddiction.com/apple-pie-recipe/",
+    "savedAt": "2026-12-24",
+    "expect": {
+      "method": "jsonld",
+      "title": "My Best Apple Pie Recipe",
+      "ingredients": 10,
+      "steps": 11,
+      "yield": {
+        "amount": 8,
+        "unit": "servings"
+      },
+      "totalMin": 420,
+      "imageUrl": "https://sallysbakingaddiction.com/wp-content/uploads/2017/07/slice-of-apple-pie-2.jpg",
+      "lines": {
+        "1 and 1/2 teaspoons ground cinnamon": {
+          "quantity": 1.5,
+          "unit": "teaspoons",
+          "name": "ground cinnamon"
+        }
+      },
+      "timers": {
+        "1": 7200
+      }
+    }
+  },
+  {
+    "name": "sallysbaking-about",
+    "url": "https://sallysbakingaddiction.com/about/",
+    "savedAt": "2026-12-24",
+    "expect": {
+      "error": "NO_RECIPE_FOUND"
+    }
+  },
+  {
+    "name": "smittenkitchen-archive",
+    "url": "https://smittenkitchen.com/2023/11/",
+    "savedAt": "2026-12-24",
+    "expect": {
+      "error": "NO_RECIPE_FOUND"
+    }
+  },
+  {
+    "name": "loveandlemons-cinnamon-rolls (broken JSON-LD)",
+    "file": "loveandlemons-cinnamon-rolls",
+    "url": "https://www.loveandlemons.com/cinnamon-rolls/",
+    "savedAt": "2026-12-24",
+    "breakJsonLd": true,
+    "expect": {
+      "method": "heuristic",
+      "title": "Cinnamon Rolls",
+      "ingredients": 15,
+      "steps": 10,
+      "yield": {
+        "amount": 12,
+        "unit": "rolls"
+      },
+      "totalMin": 180,
+      "imageUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2025/12/cinnamon-roll-recipe.jpg",
+      "ingredientSections": [
+        "For the yeast",
+        "Dough",
+        "Filling",
+        "Glaze",
+        "Other Frosting Options (instead of the glaze)"
+      ]
+    }
+  },
+  {
+    "name": "sallysbaking-apple-pie (broken JSON-LD)",
+    "file": "sallysbaking-apple-pie",
+    "url": "https://sallysbakingaddiction.com/apple-pie-recipe/",
+    "savedAt": "2026-12-24",
+    "breakJsonLd": true,
+    "expect": {
+      "method": "heuristic",
+      "title": "My Best Apple Pie Recipe",
+      "ingredients": 10,
+      "steps": 11,
+      "yield": {
+        "amount": 8,
+        "unit": "servings"
+      },
+      "totalMin": 420,
+      "imageUrl": "https://sallysbakingaddiction.com/wp-content/uploads/2017/07/slice-of-apple-pie-2.jpg"
+    }
+  },
+  {
+    "name": "pinchofyum-chocolate-chip-cookies (broken JSON-LD)",
+    "file": "pinchofyum-chocolate-chip-cookies",
+    "url": "https://pinchofyum.com/the-best-soft-chocolate-chip-cookies",
+    "savedAt": "2026-12-24",
+    "breakJsonLd": true,
+    "expect": {
+      "method": "heuristic",
+      "title": "The Best Soft Chocolate Chip Cookies",
+      "ingredients": 9,
+      "steps": 5,
+      "yield": {
+        "amount": 12,
+        "unit": "cookies"
+      },
+      "totalMin": 20,
+      "imageUrl": "https://pinchofyum.com/tachyon/Chocolate-Chip-Cookies-Recipe.jpg"
+    }
+  }
+]
