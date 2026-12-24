@@ -8,3 +8,5 @@ data/
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+# Saved copies of other sites' pages: never publish
+tests/fixtures/*.html

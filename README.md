@@ -1,0 +1,43 @@
+# Thyme Saver
+
+Paste a recipe link, get just the recipe: ingredients and steps, no ads or life story. For Murat and family first; served at `recipes.muratkilci.com` from a Docker container on a Hostinger VPS.
+
+## Stack
+
+- Next.js 16 (App Router) + TypeScript (strict) + Tailwind 4, `output: "standalone"` for Docker
+- `cheerio` for HTML, `parse-ingredient` for ingredient lines, `ipaddr.js` for the SSRF guard
+- File cache on the server's data volume (`DATA_DIR`), no external services
+- Vitest for tests, pnpm
+
+## Commands
+
+```sh
+pnpm dev          # local dev server
+pnpm test         # unit, safety and fixture tests
+pnpm typecheck && pnpm lint
+pnpm build        # standalone server in .next/standalone
+pnpm fixtures:save <name> <url> [--expect-none]   # save a real page as a fixture, minus reader comments
+```
+
+Saved pages (`tests/fixtures/*.html`) are other sites' content, so they are gitignored. Without them, `pnpm test` skips the real-page tests; re-save them from the URLs in `tests/fixtures/manifest.json`.
+
+## API
+
+- `GET /api/extract?url=<recipe-url>` → `Recipe` JSON, or `{ error, message }` with codes `INVALID_URL`, `BLOCKED_HOST`, `FETCH_FAILED`, `TIMEOUT`, `NO_RECIPE_FOUND`, `RATE_LIMITED`, `SITE_OPTED_OUT`
+- `GET /api/image?url=<image-url>` → proxied photo (JPEG, PNG, WebP, AVIF, GIF; 8 MB cap; nothing stored)
+
+## Extraction pipeline (`lib/extract`)
+
+- **url.ts:** http/https only, ports 80/443 only, strip tracking params and hash, reject private, loopback, link-local, CGNAT and metadata addresses
+- **fetchPage.ts:** `ThymeSaverBot/0.1` user agent, 8 s timeout, 5 MB cap, 5 redirects, each hop re-validated, private IPs refused again at DNS connect time (no rebinding)
+- **robots.ts / blocklist.ts:** robots.txt honored for our bot (cached 24 h), opt-out list
+- **Parsers, in order:** JSON-LD (`@graph`, arrays, `mainEntity`, `@id` refs, sloppy JSON) → microdata → WP Recipe Maker / Tasty Recipes / Mediavine Create markup
+- **normalize.ts:** steps from strings, `HowToStep`, `HowToSection`; ISO durations; yield; image; author; tags
+- **ingredients.ts / timers.ts:** quantity, range, unit, name, note, section; step timers (upper bound of ranges)
+- **Ingredient sections:** JSON-LD has none, so headings like "Dough" and "Glaze" are recovered from the visible recipe card when every line matches
+- **Mixed amounts:** "3 tablespoons plus 1/4 cup" gets no quantity, so the serving scaler can't rescale half of it
+- Valid recipe = title + at least 1 ingredient + at least 1 step, else `NO_RECIPE_FOUND`
+
+## Etiquette
+
+One fetch per user request, cached 30 days; no crawling; source always shown and linked; recipe pages `noindex`; images proxied on view only.
