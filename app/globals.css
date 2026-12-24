@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+/* Thyme Saver palette: light, bright; blue primary, cool grays, orange accent. */
+@theme {
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-900: #1e3a8a;
+  --color-accent-500: #f97316;
+  --color-accent-600: #ea580c;
+  --color-ink: #0f172a;
+  --color-muted: #475569;
+  --color-line: #e2e8f0;
+  --color-surface: #f8fafc;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html { color: var(--color-ink); background: #fff; }
