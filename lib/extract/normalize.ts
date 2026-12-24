@@ -15,14 +15,18 @@ function typeOf(n: Node): string {
 
 /** Split a block of instruction text into steps: on line breaks, paragraphs, or "1." numbering. */
 function splitText(input: string): string[] {
-  const withBreaks = input
+  // In HTML, line breaks come from tags; source newlines are just wrapping.
+  const source = /<(?:br|p|li|div|h\d)\b/i.test(input) ? input.replace(/\s*\n\s*/g, " ") : input;
+  const withBreaks = source
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<\/(p|li|div|h\d)>/gi, "\n")
     .replace(/\\n/g, "\n");
   let parts = withBreaks.split(/\n+/).map(cleanText).filter(Boolean);
   if (parts.length === 1) {
-    const numbered = parts[0]!.split(/\s+(?=(?:step\s*)?\d{1,2}[.)]\s+[A-Z])/i);
-    if (numbered.length > 2) parts = numbered.map(cleanText);
+    // Only a real 1, 2, 3… sequence counts, so "see step 5. Then chill" stays whole.
+    const numbered = parts[0]!.split(/(?<!\bstep)\s+(?=(?:[Ss]tep\s*|STEP\s*)?\d{1,2}[.)]\s+[A-Z])/i);
+    const inOrder = numbered.every((p, i) => Number(/^(?:step\s*)?(\d{1,2})[.)]/i.exec(p)?.[1]) === i + 1);
+    if (numbered.length > 1 && inOrder) parts = numbered.map(cleanText);
   }
   return parts;
 }
@@ -60,20 +64,22 @@ export function flattenInstructions(value: unknown, section?: string): Step[] {
   return out.filter((s, i) => i === 0 || s.text !== out[i - 1]!.text);
 }
 
+const YIELD = /(\d+(?:\.\d+)?)(?:\s+(\d)\/(\d))?(?:\s*(?:-|–|to|or)\s*\d+(?:\.\d+)?)?\s*(.*)$/i;
+
 export function parseYield(value: unknown): { amount: number; unit: string } | undefined {
   const candidates = asArray(value)
     .map((v) => (typeof v === "number" ? String(v) : typeof v === "string" ? cleanText(v) : ""))
     .filter(Boolean);
-  // Prefer an entry that carries a unit word ("4 servings") over a bare number.
-  const sorted = [...candidates].sort((a, b) => Number(/[a-z]/i.test(b)) - Number(/[a-z]/i.test(a)));
-  for (const c of sorted) {
-    const m = /(\d+(?:\.\d+)?)(?:\s*(?:-|–|to)\s*\d+(?:\.\d+)?)?\s*(.*)$/i.exec(c);
+  // Best first: a unit word ("4 servings"), then a bare number, then a rate ("12 per loaf").
+  const rank = (s: string) => (/^\d+\s+per\b/i.test(s) ? 2 : /[a-z]/i.test(s) ? 0 : 1);
+  for (const c of [...candidates].sort((a, b) => rank(a) - rank(b))) {
+    const m = YIELD.exec(c);
     if (!m) continue;
-    const amount = parseFloat(m[1]!);
-    if (!(amount > 0)) continue;
-    let unit = cleanText(m[2]).replace(/^\(|\)$/g, "").replace(/^(servings?|serves|people)\b.*$/i, "servings");
-    if (!unit) unit = "servings";
-    return { amount, unit };
+    const amount = parseFloat(m[1]!) + (m[2] ? parseInt(m[2], 10) / parseInt(m[3]!, 10) : 0);
+    if (!(amount > 0) || !Number.isFinite(amount)) continue;
+    // Keep the unit only: "loaf, 10 serving(s)" → "loaf", "potpies (8 servings each)" → "potpies".
+    const unit = cleanText(m[4]!.replace(/\(s\)/gi, "s").split(/[,;(]|\s+or\s+/i)[0]).replace(/^(servings?|serves|people)\b.*$/i, "servings");
+    return { amount, unit: unit || "servings" };
   }
   return undefined;
 }
@@ -87,16 +93,28 @@ function absolute(url: string, base: string): string | undefined {
   }
 }
 
+/** Width a site declares, or bakes into resized image URLs (-225x225.jpg, ?fit=225%2C126, ?w=300). */
+function imageWidth(url: string, declared?: unknown): number | undefined {
+  const m = /-(\d{2,4})x\d{2,4}\.[a-z]+(?:$|\?)/i.exec(url) ?? /[?&](?:fit|resize|w|width)=(\d{2,4})\b/i.exec(url);
+  const n = m ? Number(m[1]) : Number(declared);
+  return n > 0 ? n : undefined;
+}
+
+const GOOD_WIDTH = 600;
+
+/** First image that isn't a thumbnail; if all are, the widest. */
 export function pickImage(value: unknown, base: string): string | undefined {
+  let best: { url: string; width: number } | undefined;
   for (const item of asArray(value)) {
     const candidate =
       typeof item === "string" ? item : isNode(item) ? firstString(item.url) ?? firstString(item.contentUrl) : undefined;
-    if (candidate) {
-      const abs = absolute(candidate, base);
-      if (abs) return abs;
-    }
+    const url = candidate && absolute(candidate, base);
+    if (!url) continue;
+    const width = imageWidth(url, isNode(item) ? item.width : undefined) ?? GOOD_WIDTH;
+    if (width >= GOOD_WIDTH) return url;
+    if (!best || width > best.width) best = { url, width };
   }
-  return undefined;
+  return best?.url;
 }
 
 function names(value: unknown): string | undefined {

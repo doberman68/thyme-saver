@@ -10,7 +10,7 @@ export function parseLooseJson(text: string): unknown {
     text.replace(/^\s*<!\[CDATA\[|\]\]>\s*$/g, "").replace(/^\s*\/\/.*$/gm, ""),
   ];
   const repaired = (attempts[1] as string)
-    .replace(/[\u0000-\u0019]+/g, " ") // raw control chars inside strings
+    .replace(/[\u0000-\u001f]+/g, " ") // raw control chars inside strings
     .replace(/,\s*([}\]])/g, "$1") // trailing commas
     .replace(/;\s*$/, "");
   attempts.push(repaired);

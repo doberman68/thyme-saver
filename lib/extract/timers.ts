@@ -1,7 +1,7 @@
 const NUM = String.raw`(\d+(?:\.\d+)?|\d+\s+\d\/\d|\d\/\d|[½¼¾⅓⅔]|\d+\s*[½¼¾⅓⅔]|an?|one|two|three|four|five|six|ten|fifteen|twenty|thirty|forty|forty-five|sixty)`;
 const RANGE = String.raw`${NUM}(?:\s*(?:-|–|—|to|or)\s*${NUM})?`;
 const UNIT = String.raw`(hours?|hrs?|minutes?|mins?|seconds?|secs?)\b`;
-const DURATION = new RegExp(String.raw`\b${RANGE}\s*${UNIT}(?:\s*(?:and\s*)?${RANGE}\s*${UNIT})?`, "i");
+const DURATION = new RegExp(String.raw`\b(?!(?:an?|one)\s+second\b)${RANGE}\s*${UNIT}(?:\s*(?:and\s*)?${RANGE}\s*${UNIT})?`, "i");
 
 const WORDS: Record<string, number> = {
   a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, ten: 10, fifteen: 15,
@@ -34,9 +34,10 @@ function unitSeconds(u: string): number {
 /**
  * First cooking duration mentioned in a step, in seconds. Ranges use the
  * upper bound ("8 to 10 minutes" → 600). "1 hour and 15 minutes" → 4500.
+ * "a second" is skipped: in recipes it is an ordinal ("in a second batch").
  */
 export function detectTimerSeconds(text: string): number | undefined {
-  const m = DURATION.exec(text);
+  const m = DURATION.exec(text.replace(/\bhalf(?:\s+an|-an|-)?\s*hour\b/gi, "30 minutes"));
   if (!m) return undefined;
   const [, a1, a2, u1, b1, b2, u2] = m;
   let total = (toNumber(a2) ?? toNumber(a1) ?? 0) * unitSeconds(u1!);

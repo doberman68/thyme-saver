@@ -24,12 +24,14 @@ export function extractMicrodata($: CheerioAPI): RawRecipe | undefined {
   const authorEl = own("author").first();
   const author = authorEl.is("[itemscope]") ? value(authorEl.find('[itemprop="name"]').first()) : value(authorEl);
 
-  const instructionEls = own("recipeInstructions");
+  let instructionEls = own("recipeInstructions");
+  // Jetpack recipe cards tag everything except the steps; they carry the h-recipe class instead.
+  if (!instructionEls.length) instructionEls = root.find(".e-instructions, .jetpack-recipe-directions").first();
   let instructions: unknown;
   if (instructionEls.length === 1 && instructionEls.find("li").length) {
     instructions = instructionEls.find("li").toArray().map((li) => $(li).text());
   } else {
-    instructions = instructionEls.toArray().map((el) => $(el).text());
+    instructions = instructionEls.toArray().map((el) => $(el).attr("content") ?? $(el).html() ?? "");
   }
 
   const ingredients = values("recipeIngredient");

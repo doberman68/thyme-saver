@@ -23,8 +23,10 @@ function groupedList($: CheerioAPI, container: Cheerio<AnyNode>, headingSel: str
     const $el = $(el);
     if ($el.is(headingSel)) {
       if (current.items.length || current.section) groups.push(current);
-      const title = cleanText($el.text()).replace(/:$/, "");
-      current = { section: title || undefined, items: [] };
+      const title = cleanText($el.text()).replace(/[:*\s]+$/, "");
+      // The card's own "Ingredients" / "Instructions" heading isn't a section.
+      const generic = /^(ingredients|instructions|directions|method)$/i.test(title);
+      current = { section: generic ? undefined : title || undefined, items: [] };
     } else {
       // Skip nested items that will also match (li inside li).
       if ($el.parents(itemSel).length) return;
@@ -124,6 +126,45 @@ export function extractHeuristic($: CheerioAPI): RawRecipe | undefined {
   for (const fn of [wprm, tasty, mediavine]) {
     const r = fn($);
     if (r) return r;
+  }
+  return undefined;
+}
+
+const SECTION_LAYOUTS: { container: string; heading: string; item: string }[] = [
+  { container: ".wprm-recipe-ingredients-container", heading: ".wprm-recipe-group-name", item: "li.wprm-recipe-ingredient" },
+  { container: ".tasty-recipes-ingredients, .tasty-recipe-ingredients", heading: "h3, h4", item: "li" },
+  { container: ".mv-create-ingredients", heading: "h3, h4", item: "li" },
+  { container: ".jetpack-recipe-ingredients", heading: "h3, h4, h5, h6", item: "li" },
+  { container: ".ingredients-list", heading: ".ingredient-section > p", item: "li" }, // King Arthur Baking
+  { container: ".o-Ingredients__m-Body", heading: ".o-Ingredients__a-SubHeadline", item: ".o-Ingredients__a-Ingredient" }, // Food Network
+];
+
+const words = (s: string) => new Set(cleanText(s).toLowerCase().match(/[a-z]{3,}/g) ?? []);
+
+/**
+ * schema.org has no ingredient sections, so structured data lists "Dough" and
+ * "Glaze" ingredients as one run. Recover the headings from the visible card,
+ * keeping the structured text. Returns undefined unless every line matches up.
+ */
+export function ingredientSections($: CheerioAPI, items: string[]): Group[] | undefined {
+  for (const { container, heading, item } of SECTION_LAYOUTS) {
+    const groups = groupedList($, $(container).first(), heading, item);
+    if (!groups.some((g) => g.section)) continue;
+    // Food Network's list starts with a "Select All" checkbox row.
+    for (const g of groups) g.items = g.items.filter((t) => !/^(de)?select all$/i.test(t));
+    if (groups.reduce((n, g) => n + g.items.length, 0) !== items.length) continue;
+    let i = 0;
+    let aligned = true;
+    const out = groups.map((g) => ({
+      section: g.section,
+      items: g.items.map((shown) => {
+        const line = items[i++]!;
+        const seen = words(shown);
+        if (![...words(line)].some((w) => seen.has(w))) aligned = false;
+        return line;
+      }),
+    }));
+    if (aligned) return out.filter((g) => g.items.length);
   }
   return undefined;
 }

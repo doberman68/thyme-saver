@@ -16,7 +16,7 @@ pnpm dev          # local dev server
 pnpm test         # unit, safety and fixture tests
 pnpm typecheck && pnpm lint
 pnpm build        # standalone server in .next/standalone
-pnpm fixtures:save <name> <url> [--expect-none]   # save a real page as a fixture
+pnpm fixtures:save <name> <url> [--expect-none]   # save a real page as a fixture, minus reader comments
 ```
 
 ## API
@@ -32,6 +32,8 @@ pnpm fixtures:save <name> <url> [--expect-none]   # save a real page as a fixtur
 - **Parsers, in order:** JSON-LD (`@graph`, arrays, `mainEntity`, `@id` refs, sloppy JSON) → microdata → WP Recipe Maker / Tasty Recipes / Mediavine Create markup
 - **normalize.ts:** steps from strings, `HowToStep`, `HowToSection`; ISO durations; yield; image; author; tags
 - **ingredients.ts / timers.ts:** quantity, range, unit, name, note, section; step timers (upper bound of ranges)
+- **Ingredient sections:** JSON-LD has none, so headings like "Dough" and "Glaze" are recovered from the visible recipe card when every line matches
+- **Mixed amounts:** "3 tablespoons plus 1/4 cup" gets no quantity, so the serving scaler can't rescale half of it
 - Valid recipe = title + at least 1 ingredient + at least 1 step, else `NO_RECIPE_FOUND`
 
 ## Etiquette

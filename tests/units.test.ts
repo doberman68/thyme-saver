@@ -25,6 +25,8 @@ describe("step timers", () => {
     ["Let rest 1 ½ hours", 5400],
     ["Chill for an hour", 3600],
     ["Microwave 30 seconds", 30],
+    ["Rest half an hour", 1800],
+    ["Bake the rest in a second batch for 22 to 27 minutes.", 1620],
   ])("%s", (text, secs) => expect(detectTimerSeconds(text)).toBe(secs));
   it("returns undefined when no duration", () => expect(detectTimerSeconds("Stir in the flour.")).toBeUndefined());
 });
@@ -38,6 +40,10 @@ describe("yield", () => {
     ["Makes 12 muffins", { amount: 12, unit: "muffins" }],
     ["4-6 servings", { amount: 4, unit: "servings" }],
     ["Serves 8", { amount: 8, unit: "servings" }],
+    ["1 loaf, 10 serving(s)", { amount: 1, unit: "loaf" }],
+    ["2 potpies (8 servings each)", { amount: 2, unit: "potpies" }],
+    [["12 per loaf", "3 or 4 loaves, depending on size"], { amount: 3, unit: "loaves" }],
+    ["Makes 3 3/4 cups or 30 fluid ounces", { amount: 3.75, unit: "cups" }],
   ])("%j", (input, expected) => expect(parseYield(input)).toEqual(expected));
 });
 
@@ -57,6 +63,13 @@ describe("instructions", () => {
       "Mix the flour.", "Add the eggs.", "Bake.",
     ]);
   });
+  it("doesn't mistake a step reference for numbering", () => {
+    const text = "Prepare the crust through step 5. The dough needs to chill.";
+    expect(flattenInstructions(text)).toEqual([{ text }]);
+  });
+  it("treats newlines in HTML as wrapping", () => {
+    expect(flattenInstructions("<p>Mix the\nflour.</p>\n<p>Bake.</p>").map((s) => s.text)).toEqual(["Mix the flour.", "Bake."]);
+  });
   it("handles string arrays and HTML in steps", () => {
     expect(flattenInstructions(["<p>Heat &amp; stir.</p>", "  ", "Serve."]).map((s) => s.text)).toEqual(["Heat & stir.", "Serve."]);
   });
@@ -72,6 +85,17 @@ describe("ingredients", () => {
     expect(out[3]).toMatchObject({ quantity: 0.25, name: "butter", note: "softened", section: "For the sauce" });
     expect(out).toHaveLength(4);
   });
+  it.each([
+    ["1-1/4 pounds sausage", 1.25], ["1 and 1/2 teaspoons cinnamon", 1.5], ["1-½ cups milk", 1.5],
+  ])("reads %s as a mixed number", (line, quantity) => {
+    const [ing] = parseIngredients([{ items: [line] }]);
+    expect(ing).toMatchObject({ raw: line, quantity });
+    expect(ing!.quantityMax).toBeUndefined();
+  });
+  it("keeps unquantified lists whole", () => {
+    const [ing] = parseIngredients([{ items: ["Paprika, red pepper flakes, and/or parsley"] }]);
+    expect(ing).toEqual({ raw: "Paprika, red pepper flakes, and/or parsley", name: "Paprika, red pepper flakes, and/or parsley" });
+  });
   it("strips checkbox glyphs", () => {
     expect(parseIngredients([{ items: ["▢ 1 cup milk"] }])[0]).toMatchObject({ raw: "1 cup milk", quantity: 1 });
   });
@@ -82,6 +106,10 @@ describe("text and images", () => {
   it("picks image from ImageObject arrays", () => {
     expect(pickImage([{ "@type": "ImageObject", url: "/a.jpg" }], "https://x.com/r")).toBe("https://x.com/a.jpg");
     expect(pickImage("data:image/png;base64,xx", "https://x.com")).toBeUndefined();
+  });
+  it("skips thumbnails when a full-size image is listed", () => {
+    expect(pickImage(["https://x.com/a-225x225.jpg", "https://x.com/a.jpg"], "https://x.com")).toBe("https://x.com/a.jpg");
+    expect(pickImage(["https://x.com/a.jpg?fit=225%2C126", "https://x.com/a.jpg?fit=320%2C180"], "https://x.com")).toBe("https://x.com/a.jpg?fit=320%2C180");
   });
   it("parses sloppy JSON-LD", () => {
     expect(parseLooseJson('{"a": [1,2,],}')).toEqual({ a: [1, 2] });

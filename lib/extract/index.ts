@@ -3,8 +3,9 @@ import type { ExtractionMethod, RawRecipe, Recipe } from "./types";
 import { ExtractFailure } from "./types";
 import { extractJsonLd } from "./jsonld";
 import { extractMicrodata } from "./microdata";
-import { extractHeuristic } from "./heuristics";
+import { extractHeuristic, ingredientSections } from "./heuristics";
 import { isValidRecipe, normalizeRecipe } from "./normalize";
+import { asArray, cleanText } from "./text";
 import { parsePlainText } from "./plainText";
 import { normalizeUrl } from "./url";
 import { isBlocklisted } from "./blocklist";
@@ -40,7 +41,11 @@ export function extractFromHtml(html: string, sourceUrl: string, fetchedAt?: str
       raw = undefined;
     }
     if (!raw) continue;
-    if (!raw.image && ogImage) raw.image = ogImage;
+    if (ogImage) raw.image = [...asArray(raw.image), ogImage]; // backup when the card only has a thumbnail
+    if (!raw.ingredientGroups) {
+      const items = asArray(raw.recipeIngredient).filter((x): x is string => typeof x === "string" && !!cleanText(x));
+      raw.ingredientGroups = ingredientSections($, items);
+    }
     const recipe = normalizeRecipe(raw, { sourceUrl, canonicalUrl, method, fetchedAt });
     if (isValidRecipe(recipe)) return recipe;
   }
