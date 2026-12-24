@@ -1,4 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { EventEmitter } from "node:events";
+import { promises as fs } from "node:fs";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import { PassThrough } from "node:stream";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cacheGet, cacheSet } from "@/lib/cache";
 import { extractRecipe, ExtractFailure, normalizeUrl } from "@/lib/extract";
 import type { fetchUrl } from "@/lib/extract/fetchPage";
 
@@ -54,6 +61,59 @@ describe("pipeline", () => {
 
   it("honors the blocklist", async () => {
     expect(await code(extractRecipe("https://www.optout.example/r", { fetch: neverFetch, blocklist: ["optout.example"] }))).toBe("SITE_OPTED_OUT");
+  });
+
+  describe("redirects", () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    /** Real fetchUrl over a fake network: path or URL → redirect target. Returns the URLs requested. */
+    function network(redirects: Record<string, string>): string[] {
+      const seen: string[] = [];
+      vi.spyOn(http, "request").mockImplementation(((url: URL, _opts: unknown, onResponse: (res: unknown) => void) => {
+        seen.push(url.toString());
+        const to = redirects[url.toString()];
+        const res = Object.assign(new PassThrough(), { statusCode: to ? 302 : 200, headers: to ? { location: to } : { "content-type": "text/html" } });
+        const req = Object.assign(new EventEmitter(), { destroy: () => {}, end: () => { onResponse(res); res.end(to ? "" : recipeHtml); } });
+        return req;
+      }) as never);
+      return seen;
+    }
+
+    it("checks robots.txt before following a redirect", async () => {
+      const seen = network({ "http://example.com/r": "/private/r" });
+      const robotsGet = async () => "User-agent: *\nDisallow: /private/";
+      expect(await code(extractRecipe("http://example.com/r", { robotsGet }))).toBe("SITE_OPTED_OUT");
+      expect(seen).toEqual(["http://example.com/r"]);
+    });
+
+    it("checks the blocklist before following a redirect", async () => {
+      const seen = network({ "http://example.com/r": "http://optout.example/r" });
+      expect(await code(extractRecipe("http://example.com/r", { robotsGet: async () => undefined, blocklist: ["optout.example"] }))).toBe("SITE_OPTED_OUT");
+      expect(seen).toEqual(["http://example.com/r"]);
+    });
+
+    it("follows a redirect the site allows", async () => {
+      network({ "http://example.com/r": "/recipes/r" });
+      expect(await code(extractRecipe("http://example.com/r", { robotsGet: async () => undefined }))).toBe("OK");
+    });
+  });
+
+  it("still returns the recipe when the cache can't be written", async () => {
+    const cacheSet = async () => { throw new Error("disk full"); };
+    expect(await code(extractRecipe("https://example.com/r", { fetch: page(recipeHtml), robotsGet: async () => undefined, cacheSet }))).toBe("OK");
+  });
+
+  it("survives simultaneous cache writes for one recipe", async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "thyme-"));
+    vi.stubEnv("DATA_DIR", dir);
+    try {
+      const recipe = await extractRecipe("https://example.com/r", { fetch: page(recipeHtml), robotsGet: async () => undefined });
+      await Promise.all(Array.from({ length: 10 }, () => cacheSet("k", recipe)));
+      expect((await cacheGet("k"))?.title).toBe("Toast");
+    } finally {
+      vi.unstubAllEnvs();
+      await fs.rm(dir, { recursive: true, force: true });
+    }
   });
 
   it("caches successes and reports fromCache", async () => {

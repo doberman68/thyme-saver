@@ -86,31 +86,41 @@ async function defaultRobots(origin: string, fetcher: typeof fetchUrl): Promise<
   return text;
 }
 
+/** Throws SITE_OPTED_OUT if the site is blocklisted or its robots.txt disallows this page. */
+async function assertSiteAllows(url: URL, deps: ExtractDeps, fetcher: typeof fetchUrl): Promise<void> {
+  assertNotBlocklisted(url, deps);
+  const robots = deps.robotsGet ? await deps.robotsGet(url.origin) : await defaultRobots(url.origin, fetcher);
+  if (robots && !isAllowed(robots, BOT_TOKEN, url.pathname + url.search)) {
+    throw new ExtractFailure("SITE_OPTED_OUT", "This site doesn't allow recipe tools to read this page.");
+  }
+}
+
+function assertNotBlocklisted(url: URL, deps: ExtractDeps): void {
+  if (isBlocklisted(url.hostname, deps.blocklist)) {
+    throw new ExtractFailure("SITE_OPTED_OUT", "This site has asked not to be used with Thyme Saver.");
+  }
+}
+
 /** Full pipeline: validate URL → cache → robots → fetch → parse → cache. */
 export async function extractRecipe(input: string, deps: ExtractDeps = {}): Promise<Recipe> {
   const fetcher = deps.fetch ?? fetchUrl;
   let url: URL | undefined;
   try {
     url = normalizeUrl(input);
-    if (isBlocklisted(url.hostname, deps.blocklist)) {
-      throw new ExtractFailure("SITE_OPTED_OUT", "This site has asked not to be used with Thyme Saver.");
-    }
+    assertNotBlocklisted(url, deps);
     const key = url.toString();
     const cached = await deps.cacheGet?.(key);
     if (cached) return { ...cached, extraction: { ...cached.extraction, fromCache: true } };
 
-    const robots = deps.robotsGet ? await deps.robotsGet(url.origin) : await defaultRobots(url.origin, fetcher);
-    if (robots && !isAllowed(robots, BOT_TOKEN, url.pathname + url.search)) {
-      throw new ExtractFailure("SITE_OPTED_OUT", "This site doesn't allow recipe tools to read this page.");
-    }
-
-    const res = await fetcher(url);
+    await assertSiteAllows(url, deps, fetcher);
+    const res = await fetcher(url, { beforeRedirect: (next) => assertSiteAllows(next, deps, fetcher) });
     if (!/html|xml/i.test(res.contentType) && res.contentType) {
       throw new ExtractFailure("NO_RECIPE_FOUND", "That link isn't a web page.");
     }
     const recipe = extractFromHtml(decodeBody(res.body, res.contentType), res.finalUrl);
     recipe.sourceUrl = key;
-    await deps.cacheSet?.(key, recipe);
+    // A full disk or failed write shouldn't cost the user their recipe.
+    await deps.cacheSet?.(key, recipe).catch((e) => console.error("cache write failed", e));
     return recipe;
   } catch (e) {
     const failure = e instanceof ExtractFailure ? e : new ExtractFailure("FETCH_FAILED", "Something went wrong reading that page.");

@@ -26,6 +26,8 @@ describe("step timers", () => {
     ["Chill for an hour", 3600],
     ["Microwave 30 seconds", 30],
     ["Rest half an hour", 1800],
+    ["Rest ½ hour", 1800],
+    ["Simmer (¾ hour) gently", 2700],
     ["Bake the rest in a second batch for 22 to 27 minutes.", 1620],
   ])("%s", (text, secs) => expect(detectTimerSeconds(text)).toBe(secs));
   it("returns undefined when no duration", () => expect(detectTimerSeconds("Stir in the flour.")).toBeUndefined());

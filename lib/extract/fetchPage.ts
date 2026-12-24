@@ -17,6 +17,8 @@ export type FetchOptions = {
   maxBytes?: number;
   maxRedirects?: number;
   accept?: string;
+  /** Runs before each redirect is followed; throw to refuse it. */
+  beforeRedirect?: (url: URL) => Promise<void>;
 };
 
 export type FetchResult = { finalUrl: string; status: number; contentType: string; body: Buffer };
@@ -102,6 +104,7 @@ export async function fetchUrl(input: URL, options: FetchOptions = {}): Promise<
     maxBytes: 5 * 1024 * 1024,
     maxRedirects: 5,
     accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5",
+    beforeRedirect: async () => {},
     ...options,
   };
   const deadline = Date.now() + opts.timeoutMs;
@@ -112,6 +115,7 @@ export async function fetchUrl(input: URL, options: FetchOptions = {}): Promise<
       const loc = res.headers.location;
       if (!loc) throw new ExtractFailure("FETCH_FAILED", "The site sent a broken redirect.");
       url = normalizeUrl(new URL(loc, url).toString());
+      await opts.beforeRedirect(url);
       continue;
     }
     if (res.status === 429) throw new ExtractFailure("FETCH_FAILED", "The site is rate limiting requests. Try again later.");

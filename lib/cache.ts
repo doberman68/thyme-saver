@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import type { Recipe } from "./extract/types";
@@ -32,7 +32,7 @@ export async function cacheGet(key: string): Promise<Recipe | undefined> {
 export async function cacheSet(key: string, recipe: Recipe): Promise<void> {
   const file = fileFor(key);
   await fs.mkdir(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${process.pid}.tmp`;
+  const tmp = `${file}.${randomUUID()}.tmp`;
   await fs.writeFile(tmp, JSON.stringify({ storedAt: Date.now(), recipe }));
   await fs.rename(tmp, file);
 }

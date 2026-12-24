@@ -1,7 +1,7 @@
 const NUM = String.raw`(\d+(?:\.\d+)?|\d+\s+\d\/\d|\d\/\d|[½¼¾⅓⅔]|\d+\s*[½¼¾⅓⅔]|an?|one|two|three|four|five|six|ten|fifteen|twenty|thirty|forty|forty-five|sixty)`;
 const RANGE = String.raw`${NUM}(?:\s*(?:-|–|—|to|or)\s*${NUM})?`;
 const UNIT = String.raw`(hours?|hrs?|minutes?|mins?|seconds?|secs?)\b`;
-const DURATION = new RegExp(String.raw`\b(?!(?:an?|one)\s+second\b)${RANGE}\s*${UNIT}(?:\s*(?:and\s*)?${RANGE}\s*${UNIT})?`, "i");
+const DURATION = new RegExp(String.raw`(?<!\w)(?!(?:an?|one)\s+second\b)${RANGE}\s*${UNIT}(?:\s*(?:and\s*)?${RANGE}\s*${UNIT})?`, "i");
 
 const WORDS: Record<string, number> = {
   a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, ten: 10, fifteen: 15,
