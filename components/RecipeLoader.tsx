@@ -32,6 +32,8 @@ export function RecipeLoader() {
   const params = useSearchParams();
   const url = lookupUrl(params);
   const savedId = params.get("saved");
+  const importId = params.get("import");
+  const importReason = params.get("reason");
   const wantsPaste = params.get("paste") === "1";
   const [state, setState] = useState<State>({ kind: "loading" });
 
@@ -39,6 +41,18 @@ export function RecipeLoader() {
     let cancelled = false;
     const set = (s: State) => !cancelled && setState(s);
     async function load() {
+      if (importId === "failed") {
+        const code = (importReason && importReason in FRIENDLY ? importReason : "NO_RECIPE_FOUND") as ExtractErrorCode;
+        return set({ kind: "error", code, message: "" });
+      }
+      if (importId) {
+        try {
+          const body = (await (await fetch(`/api/import?id=${encodeURIComponent(importId)}`)).json()) as Recipe | ExtractError;
+          return set("error" in body ? { kind: "error", code: body.error, message: body.message } : { kind: "recipe", recipe: body });
+        } catch {
+          return set({ kind: "error", code: navigator.onLine ? "FETCH_FAILED" : "OFFLINE", message: "" });
+        }
+      }
       if (savedId) {
         const r = getSaved(savedId);
         return set(r ? { kind: "recipe", recipe: r } : { kind: "error", code: "NOT_SAVED", message: "" });
@@ -60,7 +74,7 @@ export function RecipeLoader() {
     return () => {
       cancelled = true;
     };
-  }, [url, savedId, wantsPaste]);
+  }, [url, savedId, importId, importReason, wantsPaste]);
 
   useEffect(() => {
     document.title = state.kind === "recipe" ? `${state.recipe.title} · Thyme Saver` : "Thyme Saver";
@@ -70,13 +84,20 @@ export function RecipeLoader() {
   if (state.kind === "recipe") return <RecipeView recipe={state.recipe} />;
   if (state.kind === "paste") return <PasteBox onRecipe={(recipe) => setState({ kind: "recipe", recipe })} />;
 
-  const f = FRIENDLY[state.code];
+  // Sites that turn our reader away (Allrecipes, Serious Eats…) answer 401/403.
+  const blocked = state.code === "FETCH_FAILED" && /\b(401|403)\b/.test(state.message);
+  const f = blocked
+    ? {
+        title: "This site blocks link readers",
+        body: "Open the recipe, then tap the Send to Thyme Saver button in your bookmarks. It reads the page you have open, so it works here.",
+      }
+    : FRIENDLY[state.code];
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
       <div role="alert" className="rounded-2xl border border-accent-100 bg-accent-50 p-5">
         <h1 className="text-xl font-bold text-accent-800">{f.title}</h1>
         <p className="mt-1 text-ink">{f.body}</p>
-        {state.message && state.message !== f.body && <p className="mt-1 text-sm text-muted">{state.message}</p>}
+        {state.message && state.message !== f.body && !blocked && <p className="mt-1 text-sm text-muted">{state.message}</p>}
         <div className="mt-4 flex flex-wrap gap-2">
           {state.url && state.code !== "BLOCKED_HOST" && state.code !== "INVALID_URL" && (
             <a
@@ -88,10 +109,15 @@ export function RecipeLoader() {
               Open original
             </a>
           )}
-          {(state.code === "FETCH_FAILED" || state.code === "TIMEOUT" || state.code === "OFFLINE") && (
+          {!blocked && (state.code === "FETCH_FAILED" || state.code === "TIMEOUT" || state.code === "OFFLINE") && (
             <button type="button" onClick={() => location.reload()} className="rounded-xl border border-line bg-white px-4 py-2.5 font-semibold text-brand-700">
               Try again
             </button>
+          )}
+          {blocked && (
+            <Link href="/about#send" className="rounded-xl border border-line bg-white px-4 py-2.5 font-semibold text-brand-700">
+              Get the button
+            </Link>
           )}
           {state.code === "NOT_SAVED" && (
             <Link href="/saved" className="rounded-xl bg-brand-600 px-4 py-2.5 font-semibold text-white">

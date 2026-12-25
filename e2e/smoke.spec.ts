@@ -48,3 +48,18 @@ test("bad link shows a friendly error", async ({ page }) => {
   await page.goto("/r?url=http%3A%2F%2F127.0.0.1%2Fadmin");
   await expect(page.getByRole("alert").filter({ hasText: /\w/ })).toContainText("We can't open that address");
 });
+
+test("Send to Thyme Saver button reads the open page", async ({ page, context, baseURL }) => {
+  const fixture = "tests/fixtures/sallysbaking-apple-pie.html";
+  test.skip(!existsSync(fixture), "saved recipe pages are not in the repo; copy them into tests/fixtures/");
+  // Pretend to be on a site that blocks our reader: the page is only seen by the browser.
+  await context.route("https://blocked.example/**", (route) =>
+    route.fulfill({ contentType: "text/html", body: readFileSync(fixture, "utf8") }),
+  );
+  await page.goto("https://blocked.example/apple-pie/");
+  const code = decodeURIComponent((await import("../lib/bookmarklet")).bookmarkletCode(baseURL!).slice("javascript:".length));
+  const [tab] = await Promise.all([context.waitForEvent("page"), page.evaluate(code)]);
+  await expect(tab.getByRole("heading", { level: 1, name: "My Best Apple Pie Recipe" })).toBeVisible();
+  await expect(tab.getByRole("heading", { name: "Steps" })).toBeVisible();
+  await expect(tab.getByRole("link", { name: /blocked\.example/ }).first()).toHaveAttribute("href", /sallysbakingaddiction\.com/); // the page's canonical link
+});

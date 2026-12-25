@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bookmarklet } from "@/components/Bookmarklet";
+import { Bookmarklet, CopyBookmarklet } from "@/components/Bookmarklet";
 
 export const metadata: Metadata = { title: "About · Thyme Saver" };
 
@@ -31,18 +31,47 @@ export default function About() {
             that user agent in your robots.txt and we&apos;ll stop reading your pages.
           </p>
         </section>
+        <section id="send" className="scroll-mt-20 rounded-2xl border border-line bg-white p-5 shadow-sm">
+          <h2 className="text-lg font-bold">The Send to Thyme Saver button</h2>
+          <p className="mt-1">
+            Some sites, like Allrecipes and Serious Eats, turn away link readers. This button works anyway: it reads the recipe page you already
+            have open and sends it here in a new tab.
+          </p>
+          <h3 className="mt-4 font-semibold">On a Mac (Safari or Chrome)</h3>
+          <ol className="mt-1 list-decimal space-y-1 pl-5">
+            <li>
+              Show the bookmarks bar: in Safari, <b>View → Show Favorites Bar</b>; in Chrome, <b>⇧⌘B</b>.
+            </li>
+            <li>
+              Drag <Bookmarklet /> onto the bar.
+            </li>
+            <li>On any recipe page, click it.</li>
+          </ol>
+          <p className="mt-2 text-sm text-muted">
+            Safari tip: with iCloud bookmarks on, a button added in Safari on the Mac shows up on the same Apple ID&apos;s iPhone too.
+          </p>
+          <h3 className="mt-4 font-semibold">On iPhone or iPad (Safari)</h3>
+          <ol className="mt-1 list-decimal space-y-1 pl-5">
+            <li>
+              Tap <CopyBookmarklet />
+            </li>
+            <li>
+              Bookmark this page: tap Share, then <b>Add Bookmark</b>, and name it <b>Send to Thyme Saver</b>.
+            </li>
+            <li>
+              Open Bookmarks, tap <b>Edit</b>, tap the new bookmark, clear its address and paste the code. Tap Done.
+            </li>
+            <li>
+              On a recipe page, tap the address bar, type <b>Send</b> and pick <b>Send to Thyme Saver</b>.
+            </li>
+          </ol>
+        </section>
         <section>
-          <h2 className="text-lg font-bold">Handy shortcuts</h2>
+          <h2 className="text-lg font-bold">Other shortcuts</h2>
           <ul className="mt-1 list-disc space-y-1 pl-5">
             <li>
-              <b>iPhone and iPad:</b> open Thyme Saver in Safari, tap Share, then Add to Home Screen. To send a recipe over, copy its link and tap
-              Paste on the home page.
-            </li>
-            <li>
-              <b>Android:</b> install it from Chrome&apos;s menu, then use Share on any recipe page and pick Thyme Saver.
-            </li>
-            <li>
-              <b>Computer:</b> drag <Bookmarklet /> to your bookmarks bar and click it on any recipe page.
+              <b>Install the app:</b> in Safari tap Share, then Add to Home Screen. On Android, use Chrome&apos;s menu, then share recipe links
+              straight to Thyme Saver.
             </li>
             <li>
               <b>Any link:</b> put <code className="rounded bg-surface px-1">/r?url=</code> and the recipe address after this site&apos;s address.

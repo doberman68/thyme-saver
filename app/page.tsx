@@ -58,12 +58,17 @@ export default function Home() {
             <b>Install app</b> on Android. On Android you can then share recipe links straight to it.
           </p>
         </div>
-        <div className="hidden rounded-2xl border border-line bg-white p-5 shadow-sm sm:block">
-          <h2 className="font-semibold text-ink">On your computer</h2>
-          <p className="mt-1 text-sm text-muted">Drag this button to your bookmarks bar, then click it on any recipe page.</p>
-          <div className="mt-3">
+        <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
+          <h2 className="font-semibold text-ink">Site won&apos;t open?</h2>
+          <p className="mt-1 text-sm text-muted">
+            Some sites block link readers. The Send to Thyme Saver button reads the page you have open instead.
+          </p>
+          <div className="mt-3 hidden sm:block">
             <Bookmarklet />
           </div>
+          <Link href="/about#send" className="mt-2 inline-block text-sm font-semibold text-brand-700 hover:underline">
+            How to add it on Mac and iPhone
+          </Link>
         </div>
       </section>
     </main>
