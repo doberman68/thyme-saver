@@ -42,8 +42,9 @@ function pageUrl(raw: unknown): string | undefined {
  * keeps it for a day, and sends the browser to the recipe view.
  */
 export async function POST(req: NextRequest) {
-  const origin = req.nextUrl.origin;
-  const fail = (code: string) => NextResponse.redirect(`${origin}/r?import=failed&reason=${code}`, 303);
+  // Relative redirects: behind the proxy, req.nextUrl.origin is the container's own address.
+  const go = (to: string) => new Response(null, { status: 303, headers: { location: to } });
+  const fail = (code: string) => go(`/r?import=failed&reason=${code}`);
   if (!extractLimiter.check(clientIp(req.headers))) return fail("RATE_LIMITED");
   let url: string | undefined;
   let html = "";
@@ -65,7 +66,7 @@ export async function POST(req: NextRequest) {
   await fs.mkdir(importDir(), { recursive: true });
   await fs.writeFile(path.join(importDir(), `${id}.json`), JSON.stringify(recipe));
   void sweep();
-  return NextResponse.redirect(`${origin}/r?import=${id}`, 303);
+  return go(`/r?import=${id}`);
 }
 
 /** GET ?id= → the imported Recipe. */
