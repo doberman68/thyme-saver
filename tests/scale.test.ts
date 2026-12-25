@@ -33,6 +33,14 @@ describe("scaleIngredient", () => {
     expect(scaleIngredient(ing("1 1/4 teaspoons salt", 1.25, "teaspoons"), 2).amount).toBe("2½");
     expect(scaleIngredient(ing("2¾ cups flour", 2.75, "cups"), 2)).toEqual({ amount: "5½", rest: " cups flour" });
   });
+  it("reads every mixed-number form", () => {
+    expect(scaleIngredient(ing("1 and 1/2 teaspoons ground cinnamon", 1.5, "teaspoons"), 1)).toEqual({ amount: "1½", rest: " teaspoons ground cinnamon" });
+    expect(scaleIngredient(ing("1-1/4 pounds beef", 1.25, "pounds"), 2)).toEqual({ amount: "2½", rest: " pounds beef" });
+    expect(scaleIngredient(ing("1 & 1/2 cups milk", 1.5, "cups"), 2).amount).toBe("3");
+  });
+  it("keeps package sizes", () => {
+    expect(scaleIngredient(ing("2 (14 oz) cans tomatoes", 2, "cans"), 2)).toEqual({ amount: "4", rest: " (14 oz) cans tomatoes" });
+  });
   it("scales ranges", () => {
     expect(scaleIngredient(ing("2-3 cloves garlic", 2, "cloves", 3), 2).amount).toBe("4–6");
   });
