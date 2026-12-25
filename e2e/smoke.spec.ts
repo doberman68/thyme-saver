@@ -29,7 +29,7 @@ test("paste a link → ingredients and steps, scaler, save", async ({ page }) =>
   await expect(page.getByText("32 servings").first()).toBeVisible();
   await expect(page.locator("li", { hasText: "Unbleached All-Purpose Flour" }).first()).toContainText("4 cups (480g)");
 
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
   await page.goto("/saved");
   await expect(page.getByText("Classic Birthday Cake")).toBeVisible();
 });
@@ -62,4 +62,18 @@ test("Send to Thyme Saver button reads the open page", async ({ page, context, b
   await expect(tab.getByRole("heading", { level: 1, name: "My Best Apple Pie Recipe" })).toBeVisible();
   await expect(tab.getByRole("heading", { name: "Steps" })).toBeVisible();
   await expect(tab.getByRole("link", { name: /blocked\.example/ }).first()).toHaveAttribute("href", /sallysbakingaddiction\.com/); // the page's canonical link
+});
+
+test("Save to Obsidian builds a note from the vault template", async ({ page }) => {
+  await page.goto("/r?paste=1");
+  await page.getByRole("textbox").fill("Pancakes\n\nIngredients\n1 cup flour\n2 eggs\n\nInstructions\nWhisk.\nCook for 3 minutes.");
+  await page.getByRole("button", { name: "Make it a recipe" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Pancakes" })).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download .md" }).click()]);
+  expect(download.suggestedFilename()).toBe("Pancakes.md");
+  const md = readFileSync((await download.path())!, "utf8");
+  expect(md).toContain("type: recipe");
+  expect(md).toMatch(/tags: \[recipe/);
+  expect(md).toContain("## Method\n1. Whisk.");
+  await expect(page.getByRole("link", { name: "Open it again" })).toHaveAttribute("href", /^obsidian:\/\/new\?vault=Master%203\.0&file=2-Personal%2F%403%20Resources%2FRecipes%2FPancakes&content=/);
 });

@@ -7,6 +7,9 @@ services:
     environment:
       - SITE_URL=https://recipes.muratkilci.com
       - DATA_DIR=/data
+      # AI keywords for Save to Obsidian. Set ANTHROPIC_API_KEY in the Docker Manager project's environment; without it, keywords come from the recipe itself.
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - THYME_AI_MODEL=${THYME_AI_MODEL:-claude-opus-5-6}
     volumes:
       - data:/data
     labels:

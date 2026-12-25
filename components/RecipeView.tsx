@@ -5,6 +5,7 @@ import { formatMinutes, formatQuantity, scaleIngredient } from "@/lib/scale";
 import { removeSaved, saveRecipe, useSavedList } from "@/lib/saved";
 import { imageSrc } from "@/lib/image";
 import { TimerChip } from "./TimerChip";
+import { ObsidianSave } from "./ObsidianSave";
 
 function groupBy<T extends { section?: string }>(items: T[]): { section?: string; items: { item: T; index: number }[] }[] {
   const groups: { section?: string; items: { item: T; index: number }[] }[] = [];
@@ -345,6 +346,8 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
           ))}
         </section>
       </div>
+
+      <ObsidianSave recipe={recipe} />
 
       <footer className="mt-8 text-center text-sm text-muted">
         {!pasted && (
