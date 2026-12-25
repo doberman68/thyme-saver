@@ -1,0 +1,10 @@
+node_modules
+.next
+.git
+data
+.e2e-data
+test-results
+playwright-report
+tests/fixtures/*.html
+.env*
+!.env.example

@@ -1,0 +1,50 @@
+import { expect, test } from "@playwright/test";
+import { existsSync, readFileSync } from "node:fs";
+import { extractFromHtml } from "../lib/extract";
+
+const FIXTURE = "tests/fixtures/kingarthur-birthday-cake.html";
+const URL = "https://www.kingarthurbaking.com/recipes/classic-birthday-cake-recipe";
+
+test("paste a link → ingredients and steps, scaler, save", async ({ page }) => {
+  test.skip(!existsSync(FIXTURE), "saved recipe pages are not in the repo; copy them into tests/fixtures/");
+  // Serve the extractor's answer from the saved page, so the test needs no network.
+  const recipe = extractFromHtml(readFileSync(FIXTURE, "utf8"), URL);
+  await page.route("**/api/extract?*", (route) => route.fulfill({ json: recipe }));
+  await page.route("**/api/image?*", (route) => route.fulfill({ status: 404 }));
+
+  await page.goto("/");
+  await page.getByLabel("Recipe link").fill(URL);
+  await page.getByRole("button", { name: "Get the recipe" }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: "Classic Birthday Cake" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ingredients" })).toBeVisible();
+  await expect(page.getByText("King Arthur Unbleached All-Purpose Flour").first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Steps" })).toBeVisible();
+  await expect(page.getByText("Preheat the oven to 325°F")).toBeVisible();
+  await expect(page.getByRole("link", { name: /kingarthurbaking\.com/ }).first()).toHaveAttribute("href", URL);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+
+  // 16 servings → 32 doubles the flour.
+  for (let i = 0; i < 16; i++) await page.getByRole("button", { name: "More servings" }).click();
+  await expect(page.getByText("32 servings").first()).toBeVisible();
+  await expect(page.locator("li", { hasText: "Unbleached All-Purpose Flour" }).first()).toContainText("4 cups (480g)");
+
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.goto("/saved");
+  await expect(page.getByText("Classic Birthday Cake")).toBeVisible();
+});
+
+test("paste recipe text", async ({ page }) => {
+  await page.goto("/r?paste=1");
+  await page
+    .getByLabel("Recipe text")
+    .fill("Pancakes\n\nIngredients\n2 cups flour\n2 eggs\n\nInstructions\nMix everything.\nCook for 3 minutes per side.");
+  await page.getByRole("button", { name: "Make it a recipe" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Pancakes" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Start a 3:00 timer/ })).toBeVisible();
+});
+
+test("bad link shows a friendly error", async ({ page }) => {
+  await page.goto("/r?url=http%3A%2F%2F127.0.0.1%2Fadmin");
+  await expect(page.getByRole("alert").filter({ hasText: /\w/ })).toContainText("We can't open that address");
+});
