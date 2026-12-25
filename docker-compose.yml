@@ -1,0 +1,22 @@
+# Deployed on the Hostinger VPS, behind the Traefik already running there (host network, Let's Encrypt).
+# The image is built by GitHub Actions (.github/workflows/image.yml) and pulled from GHCR.
+services:
+  web:
+    image: ghcr.io/doberman68/thyme-saver:${TAG:-latest}
+    restart: unless-stopped
+    environment:
+      - SITE_URL=https://recipes.muratkilci.com
+      - DATA_DIR=/data
+      # AI keywords for Save to Obsidian. Set ANTHROPIC_API_KEY in the Docker Manager project's environment; without it, keywords come from the recipe itself.
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - THYME_AI_MODEL=${THYME_AI_MODEL:-claude-opus-5-6}
+    volumes:
+      - data:/data
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.thyme-saver.rule=Host(`recipes.muratkilci.com`)
+      - traefik.http.routers.thyme-saver.entrypoints=websecure
+      - traefik.http.routers.thyme-saver.tls.certresolver=letsencrypt
+      - traefik.http.services.thyme-saver.loadbalancer.server.port=3000
+volumes:
+  data:

@@ -56,6 +56,8 @@ export function extractFromHtml(html: string, sourceUrl: string, fetchedAt?: str
 export function extractFromText(text: string): Recipe {
   const recipe = normalizeRecipe(parsePlainText(text), { sourceUrl: "https://pasted.invalid/", method: "text" });
   recipe.sourceSite = "Pasted text";
+  // Every paste shares the placeholder URL, so give each one its own id for saving.
+  recipe.id = `text-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
   if (!isValidRecipe(recipe)) throw new ExtractFailure("NO_RECIPE_FOUND", "We couldn't find ingredients and steps in that text.");
   return recipe;
 }
