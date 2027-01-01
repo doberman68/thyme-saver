@@ -32,8 +32,8 @@ export function formatQuantity(n: number, unit?: string): string {
 // A leading amount as recipes write it: "1 1/2", "1½", "1/4", "2.5", "½", with an optional range.
 const NUM = String.raw`(?:\d+(?:\s+and\s+|\s*&\s*|-|\s+)\d+\/\d+|\d+\s+and\s+[½¼¾⅓⅔⅛]|\d+\s*[½¼¾⅓⅔⅛]|\d+\/\d+|\d+(?:\.\d+)?|[½¼¾⅓⅔⅛])`;
 const LEADING = new RegExp(String.raw`^(\s*)${NUM}(?:\s*(?:-|–|to)\s*${NUM})?`, "i");
-// Metric weights in brackets, e.g. "(240g)" or "(227 grams)", scale too.
-const BRACKET_WEIGHT = /\((\d+(?:\.\d+)?)(\s*)(g|grams|ml|oz)\)/gi;
+// Metric weights in brackets, e.g. "(240g)" or "(227 grams, sifted)", scale too.
+const BRACKET_WEIGHT = /\((\d+(?:\.\d+)?)(\s*)(g|grams|ml|oz)(?=\s*(?:[,;][^)\d]*)?\))/gi;
 
 /** Budget Bytes prints a cost on every line: "butter ($0.20)". Not useful in the kitchen. */
 export const tidy = (s: string) =>
@@ -62,7 +62,7 @@ export function scaleIngredient(ing: Ingredient, factor: number): ScaledLine {
   // "2 (14 oz) cans": a bracket right after the amount is a package size, which stays the same.
   const packageSize = /^\s*\(/.test(after);
   const rest = after.replace(BRACKET_WEIGHT, (all, n: string, sp: string, u: string) =>
-      factor === 1 || packageSize ? all : `(${formatQuantity(Number(n) * factor, u === "oz" ? undefined : u)}${sp}${u})`,
+      factor === 1 || packageSize ? all : `(${formatQuantity(Number(n) * factor, u === "oz" ? undefined : u)}${sp}${u}`,
     );
   return { amount: hi && hi !== lo ? `${lo}–${hi}` : lo, rest };
 }

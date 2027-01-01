@@ -87,14 +87,13 @@ export function ingredientLine(ing: Ingredient, factor: number, system: UnitSyst
   const k = unitKey(ing.unit!);
   if (!m || /^(g|grams?|kg|kilograms?|ml|l|lit)/.test(k) || /^(t|tsps?|teaspoons?|tbsps?|tbs|tablespoons?)$/.test(k)) return asWritten;
 
-  const printed = METRIC_BRACKET.exec(asWritten.rest);
+  // Read the printed weight before scaling: only some brackets are scaled along with the line.
+  const printed = METRIC_BRACKET.exec(scaleIngredient(ing, 1).rest);
   if (printed) {
     const n = Number(printed[1] ?? printed[3]);
     const u = (printed[2] ?? printed[4])!.toLowerCase().startsWith("m") ? "ml" : "g";
-    // The bracket was already scaled along with the line, unless it's a combined "(7 ounces or 200 grams)".
-    const scaled = printed[1] ? n : n * factor;
-    const rest = asWritten.rest.replace(printed[0], "").replace(/\s{2,}/g, " ").trim();
-    return { amount: String(Math.round(scaled)), unit: u, rest };
+    const rest = asWritten.rest.replace(METRIC_BRACKET, "").replace(/\s{2,}/g, " ").trim();
+    return { amount: String(Math.round(n * factor)), unit: u, rest };
   }
   const name = ing.name.toLowerCase();
   const grams = m.kind === "weight" ? m.per : undefined;

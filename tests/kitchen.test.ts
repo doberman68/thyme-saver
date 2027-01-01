@@ -6,6 +6,7 @@ import { addDays, weekOf } from "@/lib/dates";
 import { applyDraft, toDraft } from "@/lib/edit";
 import { recipeToMarkdown } from "@/lib/obsidian";
 import { plannedFactors } from "@/lib/plan";
+import { liveProgress } from "@/lib/progress";
 import { courseName, filterSaved, type SavedRecipe } from "@/lib/saved";
 import { aisleFor, groupByAisle, linesFor, listAsText, shopName, type ShoppingLine } from "@/lib/shopping";
 import { ingredientsForStep } from "@/lib/stepIngredients";
@@ -65,6 +66,27 @@ describe("shopping list", () => {
     expect(groups).toHaveLength(1);
     expect(groups[0]!.items[0]).toMatchObject({ name: "egg", amount: "3", from: ["A", "B"] });
     expect(listAsText(groups)).toBe("Dairy and eggs\n- egg, 3");
+  });
+});
+
+describe("review fixes", () => {
+  const flour = extractFromText("Bread\n\nIngredients\n2 cups (240 g, sifted) flour\n1 cup (120 g) rye flour\n\nInstructions\nMix it well.").ingredients;
+  it("scales printed weights, with or without a note", () => {
+    expect(ingredientLine(flour[0]!, 2, "metric")).toMatchObject({ amount: "480", unit: "g" });
+    expect(ingredientLine(flour[1]!, 2, "metric")).toMatchObject({ amount: "240", unit: "g" });
+    expect(ingredientLine(flour[0]!, 2).rest).toContain("(480 g, sifted)");
+    expect(ingredientLine(flour[1]!, 2).rest).toContain("(240 g)");
+  });
+  it("only counts what's still to buy", () => {
+    const milk = (id: string, done?: boolean): ShoppingLine => ({ id, name: "milk", quantity: 1, unit: "cup", done });
+    const groups = groupByAisle([milk("a", true), milk("b")]);
+    expect(listAsText(groups)).toBe("Dairy and eggs\n- milk, 1 cup");
+    expect(groups[0]!.items.map((i) => i.done).sort()).toEqual([false, true]);
+  });
+  it("starts over after a day", () => {
+    const p = { factor: 2, checked: [1], step: 3, at: 1000 };
+    expect(liveProgress(p, 2000)).toBe(p);
+    expect(liveProgress(p, 1000 + 86400000)).toMatchObject({ factor: 1, checked: [], step: null });
   });
 });
 

@@ -113,11 +113,14 @@ export function addManual(text: string): void {
 
 export type ShoppingItem = { key: string; name: string; amount: string; aisle: Aisle; done: boolean; ids: string[]; from: string[] };
 
-/** Merge lines for the same thing and sort them the way a store is laid out. */
+/**
+ * Merge lines for the same thing, keeping what you bought apart from what
+ * you still need, and sort them the way a store is laid out.
+ */
 export function groupByAisle(lines: ShoppingLine[]): { aisle: Aisle; items: ShoppingItem[] }[] {
   const byKey = new Map<string, ShoppingLine[]>();
   for (const l of lines) {
-    const { key } = shopName(l.name);
+    const key = `${shopName(l.name).key}${l.done ? ":done" : ""}`;
     byKey.set(key, [...(byKey.get(key) ?? []), l]);
   }
   const items: ShoppingItem[] = [...byKey].map(([key, ls]) => ({
@@ -125,7 +128,7 @@ export function groupByAisle(lines: ShoppingLine[]): { aisle: Aisle; items: Shop
     name: ls[0]!.recipeId ? shopName(ls[0]!.name).name : ls[0]!.name,
     amount: sumAmounts(ls),
     aisle: aisleFor(ls[0]!.name),
-    done: ls.every((l) => l.done),
+    done: !!ls[0]!.done,
     ids: ls.map((l) => l.id),
     from: [...new Set(ls.map((l) => l.recipeTitle).filter((t): t is string => !!t))],
   }));
