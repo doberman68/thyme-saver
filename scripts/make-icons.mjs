@@ -17,7 +17,7 @@ for (const [name, size, fullBleed] of jobs) {
   // Full-bleed versions sit inside the safe zone on a solid square (iOS and maskable icons crop corners).
   const inner = fullBleed ? Math.round(size * 0.8) : size;
   await page.setContent(
-    `<body style="margin:0;background:${fullBleed ? "#2563eb" : "transparent"};display:grid;place-items:center;width:${size}px;height:${size}px">
+    `<body style="margin:0;background:${fullBleed ? "#dbe5f6" : "transparent"};display:grid;place-items:center;width:${size}px;height:${size}px">
      <img src="data:image/svg+xml;base64,${b64}" width="${inner}" height="${inner}"></body>`,
   );
   await page.screenshot({ path: new URL(`../public/icons/${name}`, import.meta.url).pathname, omitBackground: !fullBleed });

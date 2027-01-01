@@ -43,7 +43,7 @@ export function UrlForm({ autoFocus = false }: { autoFocus?: boolean }) {
       <label htmlFor="recipe-url" className="sr-only">
         Recipe link
       </label>
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="rounded-[1.9rem] bg-white p-1.5 shadow-[inset_0_0_0_3px_var(--color-brand-700)] focus-within:ring-4 focus-within:ring-brand-100 sm:flex sm:rounded-full">
         <div className="relative min-w-0 flex-1">
           <input
             id="recipe-url"
@@ -58,24 +58,18 @@ export function UrlForm({ autoFocus = false }: { autoFocus?: boolean }) {
             onChange={(e) => setValue(e.target.value)}
             placeholder="Paste a recipe link"
             aria-describedby={error ? "url-error" : undefined}
-            className="h-14 w-full rounded-xl border border-line bg-white px-4 pr-20 text-base shadow-sm outline-none placeholder:text-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-100"
+            className="h-14 w-full rounded-full bg-transparent pl-5 pr-24 text-lg outline-none placeholder:text-[#66728c]"
           />
           {!value && (
-            <button
-              type="button"
-              onClick={pasteAndGo}
-              className="absolute right-2 top-2 h-10 rounded-lg bg-surface px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50"
-            >
+            <button type="button" onClick={pasteAndGo} className="btn btn-tint absolute right-1.5 top-1.5">
               Paste
             </button>
           )}
         </div>
-        <button className="h-14 rounded-xl bg-brand-600 px-6 text-base font-semibold text-white shadow-sm hover:bg-brand-700 active:translate-y-px">
-          Get the recipe
-        </button>
+        <button className="btn btn-go h-14 w-full text-lg sm:w-auto sm:px-7">Get the recipe</button>
       </div>
       {error && (
-        <p id="url-error" role="alert" className="mt-2 text-sm text-accent-800">
+        <p id="url-error" role="alert" className="mt-3 font-medium text-accent-800">
           {error}
         </p>
       )}
