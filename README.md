@@ -21,14 +21,22 @@ pnpm fixtures:save <name> <url> [--expect-none]   # save a real page as a fixtur
 
 Saved pages (`tests/fixtures/*.html`) are other sites' content, so they are gitignored. Without them, `pnpm test` skips the real-page tests; re-save them from the URLs in `tests/fixtures/manifest.json`.
 
-## App (Milestone 2)
+## App
 
-- **`/`** paste a link (or tap Paste), or paste recipe text; recent saves; bookmarklet
-- **`/r?url=…`** recipe view: source link, times, serving scaler with kitchen fractions (bracketed grams scale too), tap-to-check ingredients, tap-to-highlight steps, step timers, cook mode (Wake Lock, bigger text, Back/Next bar), Save, Print, Share. `noindex`.
-- **`/r?paste=1`** paste recipe text; **`/r?saved=<id>`** a saved recipe, offline
-- **`/saved`** saved recipes (this device's localStorage), search by name or ingredient, remove
+- **`/`** paste a link (or tap Paste) or recipe text; today's planned recipe, the week, and your recipes
+- **`/r?url=…`** recipe: serving scaler with kitchen fractions, US/metric switch, tickable ingredients, step timers, cook mode, save, plan, add to shopping list, edit, favorite, rating and notes, print, share. `noindex`. Also `/r?paste=1`, `/r?saved=<id>` (offline; `&x=2` opens it doubled)
+- **Cook mode:** one step at a time in large type with that step's amounts and timer, Wake Lock, arrow keys and swipe, picks up where you left off
+- **`/saved`** recipes: search by name or several ingredients ("chicken, rice"), filters, sorting, backup file to move to another device
+- **`/plan`** week plan: recipes or notes per day, "Shop for N recipes" from today on
+- **`/list`** shopping list: merges the same ingredient across recipes, adds up amounts, sorts by aisle
 - **`/about`** what it does, credit to sources, opt-out, shortcuts
 - **PWA:** manifest with icons and an Android share target (`/r?text=…`), service worker caches the app shell and recipe photos; API answers are never cached by the worker
+
+Everything the cook makes (recipes, plan, list, timers, progress) is in localStorage through `lib/store.ts`; there are no accounts.
+
+## Look
+
+White enamel kitchenware: each recipe is a round plate with a cobalt rim (`components/Plate.tsx`) on a cool gray table. The rim doubles as the progress ring in cook mode, timers and loading. Orange is for the next thing to do, one per screen. Gabarito for headings and amounts, Atkinson Hyperlegible Next for reading at arm's length; both are self-hosted. Tokens are in `app/globals.css`.
 
 ## Deploy
 
@@ -40,6 +48,7 @@ Saved pages (`tests/fixtures/*.html`) are other sites' content, so they are giti
 ## Save to Obsidian
 
 - The panel under each recipe builds a note in the shape of the vault's `_templates/recipe.md` (`type: recipe`, `course` and `cuisine` from fixed lists, `status: to-try`, Summary, Ingredients, Method, Notes, Source) and opens `obsidian://new` in the chosen vault and folder (default `Master 3.0`, `2-Personal/@3 Resources/Recipes`; changeable per device)
+- Your rating, notes, cooked dates and favorite fill `rating`, `last_made`, `status` and the Notes section
 - Copy note and Download .md are fallbacks when the Obsidian app isn't on the device
 
 ## Commands (app)

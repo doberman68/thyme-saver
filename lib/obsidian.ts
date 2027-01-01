@@ -1,4 +1,5 @@
 import type { Ingredient, Recipe } from "./extract/types";
+import type { CookNotes } from "./saved";
 import { formatMinutes } from "./scale";
 
 export type NoteTags = { keywords: string[]; course?: string; cuisine?: string; ai: boolean };
@@ -84,7 +85,7 @@ export function pickFrom<T extends string>(values: (string | undefined)[], allow
 }
 
 /** The recipe as a note in the shape of the vault's _templates/recipe.md. */
-export function recipeToMarkdown(recipe: Recipe, tags: NoteTags, now = new Date()): string {
+export function recipeToMarkdown(recipe: Recipe & CookNotes, tags: NoteTags, now = new Date()): string {
   const source = recipe.canonicalUrl ?? recipe.sourceUrl;
   const pasted = recipe.extraction.method === "text" || !source;
   const { prepMin, cookMin, totalMin } = recipe.times;
@@ -97,6 +98,8 @@ export function recipeToMarkdown(recipe: Recipe, tags: NoteTags, now = new Date(
   const time = (m?: number) => (m ? q(formatMinutes(m) ?? "") : "");
   const summary = recipe.description?.replace(/\s+/g, " ").trim();
 
+  const lastMade = recipe.cooked?.[recipe.cooked.length - 1];
+
   const fm = [
     "---",
     "domains: [personal]",
@@ -106,10 +109,10 @@ export function recipeToMarkdown(recipe: Recipe, tags: NoteTags, now = new Date(
     `title: ${q(title)}`,
     `course: ${course}`,
     `cuisine: ${cuisine}`,
-    "status: to-try",
-    "rating:",
+    `status: ${recipe.favorite ? "favorite" : lastMade || recipe.rating ? "tried" : "to-try"}`,
+    `rating:${recipe.rating ? ` [${q("⭐".repeat(recipe.rating))}]` : ""}`,
     "would_make_again:",
-    "last_made:",
+    `last_made:${lastMade ? ` ${lastMade}` : ""}`,
     `prep_time: ${time(prepMin)}`,
     `cook_time: ${time(cookMin)}`,
     `total_time: ${time(totalMin)}`,
@@ -137,7 +140,7 @@ export function recipeToMarkdown(recipe: Recipe, tags: NoteTags, now = new Date(
     g.items.forEach((s, i) => body.push(`${i + 1}. ${s.text.replace(/\s+/g, " ").trim()}`));
     body.push("");
   }
-  body.push("## Notes", "- **Tried on:** ", "- **Tweaks / what I'd change:** ", "- **Goes well with:** ", "", "## Source");
+  body.push("## Notes", `- **Tried on:** ${recipe.cooked?.join(", ") ?? ""}`, `- **Tweaks / what I'd change:** ${recipe.notes?.replace(/\s+/g, " ") ?? ""}`, "- **Goes well with:** ", "", "## Source");
   body.push(pasted ? "- Pasted recipe" : `- [${recipe.sourceSite}](${source})${recipe.author ? ` by ${recipe.author}` : ""}`);
   body.push("- Saved with Thyme Saver", "");
   return [...fm, ...body].join("\n");

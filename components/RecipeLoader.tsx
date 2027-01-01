@@ -3,7 +3,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { ExtractError, ExtractErrorCode, Recipe } from "@/lib/extract/types";
+import { progressStore } from "@/lib/progress";
 import { findSavedByUrl, getSaved } from "@/lib/saved";
+import { Plate } from "./Plate";
 import { RecipeView } from "./RecipeView";
 import { findUrl, UrlForm } from "./UrlForm";
 
@@ -32,6 +34,7 @@ export function RecipeLoader() {
   const params = useSearchParams();
   const url = lookupUrl(params);
   const savedId = params.get("saved");
+  const planned = Number(params.get("x")) || 0;
   const importId = params.get("import");
   const importReason = params.get("reason");
   const wantsPaste = params.get("paste") === "1";
@@ -55,6 +58,8 @@ export function RecipeLoader() {
       }
       if (savedId) {
         const r = getSaved(savedId);
+        // Opened from the plan: start at the amount that was planned.
+        if (r && planned > 0) progressStore.update((m) => ({ ...m, [savedId]: { checked: [], step: null, ...m[savedId], factor: planned, at: Date.now() } }));
         return set(r ? { kind: "recipe", recipe: r } : { kind: "error", code: "NOT_SAVED", message: "" });
       }
       if (!url) return set(wantsPaste ? { kind: "paste" } : { kind: "error", code: "INVALID_URL", message: "" });
@@ -74,14 +79,14 @@ export function RecipeLoader() {
     return () => {
       cancelled = true;
     };
-  }, [url, savedId, importId, importReason, wantsPaste]);
+  }, [url, savedId, planned, importId, importReason, wantsPaste]);
 
   useEffect(() => {
     document.title = state.kind === "recipe" ? `${state.recipe.title} · Thyme Saver` : "Thyme Saver";
   }, [state]);
 
   if (state.kind === "loading") return <RecipeSkeleton />;
-  if (state.kind === "recipe") return <RecipeView recipe={state.recipe} />;
+  if (state.kind === "recipe") return <RecipeView key={state.recipe.id} recipe={state.recipe} />;
   if (state.kind === "paste") return <PasteBox onRecipe={(recipe) => setState({ kind: "recipe", recipe })} />;
 
   // Sites that turn our reader away (Allrecipes, Serious Eats…) answer 401/403.
@@ -94,9 +99,9 @@ export function RecipeLoader() {
     : FRIENDLY[state.code];
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
-      <div role="alert" className="rounded-2xl border border-accent-100 bg-accent-50 p-5">
-        <h1 className="text-xl font-bold text-accent-800">{f.title}</h1>
-        <p className="mt-1 text-ink">{f.body}</p>
+      <div role="alert" className="rounded-panel bg-white p-6 sm:p-8">
+        <h1 className="text-3xl font-bold text-brand-900">{f.title}</h1>
+        <p className="mt-2 text-lg text-muted">{f.body}</p>
         {state.message && state.message !== f.body && !blocked && <p className="mt-1 text-sm text-muted">{state.message}</p>}
         <div className="mt-4 flex flex-wrap gap-2">
           {state.url && state.code !== "BLOCKED_HOST" && state.code !== "INVALID_URL" && (
@@ -104,23 +109,23 @@ export function RecipeLoader() {
               href={state.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-xl bg-brand-600 px-4 py-2.5 font-semibold text-white hover:bg-brand-700"
+              className="btn btn-blue"
             >
               Open original
             </a>
           )}
           {!blocked && (state.code === "FETCH_FAILED" || state.code === "TIMEOUT" || state.code === "OFFLINE") && (
-            <button type="button" onClick={() => location.reload()} className="rounded-xl border border-line bg-white px-4 py-2.5 font-semibold text-brand-700">
+            <button type="button" onClick={() => location.reload()} className="btn btn-tint">
               Try again
             </button>
           )}
           {blocked && (
-            <Link href="/about#send" className="rounded-xl border border-line bg-white px-4 py-2.5 font-semibold text-brand-700">
+            <Link href="/about#send" className="btn btn-tint">
               Get the button
             </Link>
           )}
           {state.code === "NOT_SAVED" && (
-            <Link href="/saved" className="rounded-xl bg-brand-600 px-4 py-2.5 font-semibold text-white">
+            <Link href="/saved" className="btn btn-blue">
               See saved recipes
             </Link>
           )}
@@ -129,7 +134,7 @@ export function RecipeLoader() {
       {state.code !== "NOT_SAVED" && (
         <>
           <div className="mt-8">
-            <h2 className="mb-2 font-semibold">Try another link</h2>
+            <h2 className="mb-3 text-xl font-bold">Try another link</h2>
             <UrlForm />
           </div>
           <PasteBox compact onRecipe={(recipe) => setState({ kind: "recipe", recipe })} />
@@ -163,11 +168,11 @@ function PasteBox({ onRecipe, compact = false }: { onRecipe: (r: Recipe) => void
   return (
     <form onSubmit={submit} className={compact ? "mt-8" : "mx-auto max-w-2xl px-4 py-10"}>
       {compact ? (
-        <h2 className="mb-1 font-semibold">Or paste the recipe text</h2>
+        <h2 className="mb-1 text-xl font-bold">Or paste the recipe text</h2>
       ) : (
         <>
-          <h1 className="text-2xl font-extrabold text-brand-900">Paste a recipe</h1>
-          <p className="mb-1 mt-1 text-muted">Copy the title, ingredients and steps from anywhere. Headings like “Ingredients” and “Instructions” help.</p>
+          <h1 className="text-5xl font-extrabold tracking-[-.03em] text-brand-900">Paste a recipe</h1>
+          <p className="mb-4 mt-3 text-lg text-muted">Copy the title, ingredients and steps from anywhere. Headings like “Ingredients” and “Instructions” help.</p>
         </>
       )}
       <label htmlFor="recipe-text" className="sr-only">
@@ -179,7 +184,7 @@ function PasteBox({ onRecipe, compact = false }: { onRecipe: (r: Recipe) => void
         onChange={(e) => setText(e.target.value)}
         rows={compact ? 6 : 12}
         placeholder={"Grandma's Pancakes\n\nIngredients\n2 cups flour\n2 eggs\n\nInstructions\nMix everything.\nCook for 3 minutes per side."}
-        className="mt-2 w-full rounded-xl border border-line bg-white p-4 text-base shadow-sm outline-none focus:border-brand-600 focus:ring-4 focus:ring-brand-100"
+        className="field mt-2"
       />
       {error && (
         <p role="alert" className="mt-1 text-sm text-accent-800">
@@ -188,7 +193,7 @@ function PasteBox({ onRecipe, compact = false }: { onRecipe: (r: Recipe) => void
       )}
       <button
         disabled={busy || !text.trim()}
-        className="mt-2 h-12 rounded-xl bg-brand-600 px-5 font-semibold text-white hover:bg-brand-700 disabled:opacity-40"
+        className={`btn mt-3 ${compact ? "btn-blue" : "btn-go"}`}
       >
         {busy ? "Tidying…" : "Make it a recipe"}
       </button>
@@ -197,37 +202,12 @@ function PasteBox({ onRecipe, compact = false }: { onRecipe: (r: Recipe) => void
 }
 
 export function RecipeSkeleton() {
-  const bar = "animate-pulse rounded-lg bg-slate-200";
   return (
-    <div className="mx-auto max-w-5xl px-4 pt-6" aria-busy="true" aria-label="Loading recipe">
-      <p className="sr-only" role="status">
+    <div className="grid min-h-[65dvh] place-content-center justify-items-center px-4 text-center" aria-busy="true">
+      <Plate loading rim={9} className="w-56" />
+      <p role="status" className="display mt-7 text-2xl font-bold text-brand-900">
         Getting the recipe…
       </p>
-      <div className="grid gap-5 md:grid-cols-[1fr_320px]">
-        <div>
-          <div className={`${bar} h-6 w-32`} />
-          <div className={`${bar} mt-4 h-9 w-4/5`} />
-          <div className={`${bar} mt-2 h-9 w-3/5`} />
-          <div className="mt-5 flex gap-2">
-            <div className={`${bar} h-12 w-20`} />
-            <div className={`${bar} h-12 w-20`} />
-            <div className={`${bar} h-12 w-20`} />
-          </div>
-        </div>
-        <div className={`${bar} aspect-[4/3] w-full rounded-2xl`} />
-      </div>
-      <div className="mt-8 grid gap-6 md:grid-cols-[2fr_3fr]">
-        <div className="space-y-3 rounded-2xl border border-line bg-white p-5">
-          {Array.from({ length: 7 }, (_, i) => (
-            <div key={i} className={`${bar} h-5`} style={{ width: `${60 + ((i * 17) % 35)}%` }} />
-          ))}
-        </div>
-        <div className="space-y-4 rounded-2xl border border-line bg-white p-5">
-          {Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className={`${bar} h-14`} />
-          ))}
-        </div>
-      </div>
     </div>
   );
 }

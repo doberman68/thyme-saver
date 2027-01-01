@@ -36,11 +36,12 @@ const LEADING = new RegExp(String.raw`^(\s*)${NUM}(?:\s*(?:-|–|to)\s*${NUM})?`
 const BRACKET_WEIGHT = /\((\d+(?:\.\d+)?)(\s*)(g|grams|ml|oz)\)/gi;
 
 /** Budget Bytes prints a cost on every line: "butter ($0.20)". Not useful in the kitchen. */
-const tidy = (s: string) =>
+export const tidy = (s: string) =>
   s
     .replace(/\s*\$\d+(?:\.\d+)?\**/g, "")
     .replace(/\(\s*\)/g, "")
     .replace(/\s+([,)])/g, "$1")
+    .replace(/,\)/g, ")")
     .replace(/\s{2,}/g, " ")
     .trimEnd();
 

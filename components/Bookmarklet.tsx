@@ -14,7 +14,7 @@ export function Bookmarklet() {
       ref={ref}
       href="#"
       onClick={(e) => e.preventDefault()}
-      className="inline-flex items-center gap-2 rounded-lg border-2 border-dashed border-brand-600 bg-white px-4 py-2 font-semibold text-brand-700"
+      className="btn border-2 border-dashed border-brand-600 bg-white text-brand-700"
       title="Drag me to your bookmarks bar"
     >
       Send to Thyme Saver
@@ -35,7 +35,7 @@ export function CopyBookmarklet() {
     }
   }
   return (
-    <button type="button" onClick={copy} className="rounded-lg bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700">
+    <button type="button" onClick={copy} className="btn btn-blue">
       {copied ? "Copied" : "Copy the button's code"}
     </button>
   );

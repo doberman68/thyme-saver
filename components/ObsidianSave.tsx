@@ -91,16 +91,16 @@ export function ObsidianSave({ recipe }: { recipe: Recipe }) {
   }
 
   const busy = state.status === "tagging";
-  const field = "mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none";
+  const field = "field mt-1";
 
   return (
-    <section aria-labelledby="obsidian-h" className="no-print mt-8 rounded-2xl border border-line bg-white p-5">
+    <section aria-labelledby="obsidian-h" className="no-print rounded-panel bg-white p-6 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 id="obsidian-h" className="text-lg font-bold text-ink">
+          <h2 id="obsidian-h" className="text-2xl font-bold text-brand-900">
             Save to Obsidian
           </h2>
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-1 text-muted">
             Makes a note from your recipe template in <span className="font-semibold text-ink">{settings.vault.trim() || DEFAULT_OBSIDIAN.vault}</span>, with keywords picked by AI.
           </p>
         </div>
@@ -108,7 +108,7 @@ export function ObsidianSave({ recipe }: { recipe: Recipe }) {
           type="button"
           onClick={() => prepare(true)}
           disabled={busy}
-          className="h-11 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+          className="btn btn-tint"
         >
           {busy ? "Picking keywords…" : "Save to Obsidian"}
         </button>
@@ -135,10 +135,10 @@ export function ObsidianSave({ recipe }: { recipe: Recipe }) {
       )}
 
       <div className="mt-4 flex flex-wrap gap-2 text-sm">
-        <button type="button" onClick={copy} disabled={busy} className="rounded-lg border border-line px-3 py-2 font-semibold text-brand-700 hover:bg-brand-50">
+        <button type="button" onClick={copy} disabled={busy} className="btn btn-tint">
           Copy note
         </button>
-        <button type="button" onClick={download} disabled={busy} className="rounded-lg border border-line px-3 py-2 font-semibold text-brand-700 hover:bg-brand-50">
+        <button type="button" onClick={download} disabled={busy} className="btn btn-tint">
           Download .md
         </button>
       </div>

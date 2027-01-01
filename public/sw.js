@@ -1,6 +1,6 @@
 /* Thyme Saver service worker: app shell offline, recipe photos cached, API never cached here. */
-const VERSION = "ts-v1";
-const SHELL = ["/", "/r", "/saved", "/about", "/icons/icon.svg", "/icons/icon-192.png"];
+const VERSION = "ts-v2";
+const SHELL = ["/", "/r", "/saved", "/plan", "/list", "/about", "/icons/icon.svg", "/icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

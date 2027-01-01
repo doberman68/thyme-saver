@@ -1,44 +1,129 @@
 @import "tailwindcss";
 
-/* Thyme Saver palette: light, bright; blue primary, cool grays, orange accent. */
+/*
+ * Thyme Saver look: white enamel kitchenware. Every recipe is a round plate with a
+ * cobalt rim on a cool gray table; yolk orange marks the one thing to do next.
+ */
 @theme {
-  --color-brand-50: #eff6ff;
-  --color-brand-100: #dbeafe;
-  --color-brand-600: #2563eb;
-  --color-brand-700: #1d4ed8;
-  --color-brand-900: #1e3a8a;
-  --color-accent-500: #f97316;
-  --color-accent-50: #fff7ed;
-  --color-accent-100: #ffedd5;
-  --color-accent-600: #ea580c;
-  --color-accent-700: #c2410c;
-  --color-accent-800: #9a3412;
-  --color-ink: #0f172a;
-  --color-muted: #475569;
-  --color-line: #e2e8f0;
-  --color-surface: #f8fafc;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-brand-50: #ebf0ff;
+  --color-brand-100: #d5e0ff;
+  --color-brand-500: #4a72ea;
+  --color-brand-600: #1f4fd8;
+  --color-brand-700: #1a41b5;
+  --color-brand-900: #132c74;
+  --color-accent-50: #fff4e3;
+  --color-accent-100: #ffe3bd;
+  --color-accent-500: #ff9a2e;
+  --color-accent-600: #f58413;
+  --color-accent-700: #b04a00;
+  --color-accent-800: #8a3a00;
+  --color-ink: #17223f;
+  --color-muted: #505d78;
+  --color-line: #d5dde9;
+  --color-surface: #edf1f6;
+  --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Gabarito Variable", "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --radius-panel: 1.5rem;
 }
 
-html { color: var(--color-ink); background: var(--color-surface); -webkit-tap-highlight-color: transparent; }
+html {
+  color: var(--color-ink);
+  background: var(--color-surface);
+  -webkit-tap-highlight-color: transparent;
+}
+body { overflow-x: clip; }
+button, summary, label:has(input[type="checkbox"]) { cursor: pointer; }
+button:disabled { cursor: default; }
 
-:focus-visible { outline: 3px solid var(--color-brand-600); outline-offset: 2px; }
+h1, h2, h3, .display { font-family: var(--font-display); text-wrap: balance; }
+/* Times and amounts: the display face has plain zeros and heavier figures. */
+.num { font-family: var(--font-display); }
 
-/* Cook mode: bigger type for reading at arm's length. */
-.cook-mode { font-size: 1.2rem; }
-.cook-mode .step-text { font-size: 1.35rem; line-height: 1.6; }
+@layer base { :focus-visible { outline: 3px solid var(--color-brand-600); outline-offset: 2px; } }
 
-@keyframes ts-pulse { 50% { opacity: .55; } }
+@layer components {
+  /* Buttons: one orange per screen, for the next thing to do. */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: 2.75rem; padding: 0 1.15rem; border-radius: 999px;
+    font-weight: 650; line-height: 1.1; white-space: nowrap;
+    transition: background-color .15s, transform .1s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .45; }
+  .btn-go { background: var(--color-accent-500); color: var(--color-ink); }
+  .btn-go:hover { background: var(--color-accent-600); }
+  .btn-blue { background: var(--color-brand-600); color: #fff; }
+  .btn-blue:hover { background: var(--color-brand-700); }
+  .btn-plain { background: #fff; color: var(--color-brand-700); }
+  .btn-plain:hover { background: var(--color-brand-50); }
+  .btn-tint { background: var(--color-brand-50); color: var(--color-brand-700); }
+  .btn-tint:hover { background: var(--color-brand-100); }
+
+  .field {
+    width: 100%; border-radius: .875rem; border: 1.5px solid var(--color-line); background: #fff;
+    padding: .7rem 1rem; font-size: 1rem; outline: none;
+  }
+  .field:focus { border-color: var(--color-brand-600); box-shadow: 0 0 0 4px var(--color-brand-100); }
+  .field::placeholder { color: #66728c; }
+
+  .chip { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 .95rem; border-radius: 999px; background: #fff; color: var(--color-muted); font-weight: 600; font-size: .925rem; white-space: nowrap; }
+  .chip:hover { color: var(--color-brand-700); }
+  .chip[aria-pressed="true"] { background: var(--color-brand-600); color: #fff; }
+
+  /* The plate. --rim is the cobalt edge; the white band inside it is the plate's lip. */
+  .plate {
+    --rim: 4px;
+    position: relative; aspect-ratio: 1; border-radius: 50%; background: #fff;
+    box-shadow: inset 0 0 0 var(--rim) var(--color-brand-700), 0 1.1em 1.6em -1.1em rgb(19 44 116 / .5);
+  }
+  .plate-well { position: absolute; inset: calc(var(--rim) + 6.5%); border-radius: 50%; overflow: hidden; background: #f4f7fb; box-shadow: inset 0 .15em .5em rgb(19 44 116 / .13); }
+  .plate-well img { width: 100%; height: 100%; object-fit: cover; }
+  .plate-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .plate-ring circle { transition: stroke-dashoffset .45s cubic-bezier(.3,.8,.3,1); }
+}
+
+/* Waiting for a recipe: the rim goes round. */
+@keyframes rim-turn { to { transform: rotate(270deg); } }
+.plate-loading .plate-ring { animation: rim-turn 1.3s linear infinite; }
+
+/* Stacked kitchen fractions, drawn from ordinary digits so every fraction matches. */
+.frac { white-space: nowrap; margin-left: .05em; }
+.frac sup, .frac sub { font-size: .66em; line-height: 0; }
+.frac sup { vertical-align: .42em; margin-right: -.06em; }
+.frac sub { vertical-align: -.04em; margin-left: -.06em; }
+
+@keyframes ts-pulse { 50% { opacity: .6; } }
 .timer-done { animation: ts-pulse 1s ease-in-out infinite; }
 
+dialog { color: inherit; }
+dialog::backdrop { background: rgb(19 44 116 / .35); }
+@keyframes sheet-in { from { transform: translateY(1.5rem); opacity: 0; } }
+dialog.sheet[open] { animation: sheet-in .22s cubic-bezier(.2,.8,.3,1); }
+html:has(dialog[open]) { overflow: hidden; }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+.print-only { display: none; }
 @media print {
   @page { margin: 14mm; }
   html, body { background: #fff !important; font-size: 11pt; }
   .no-print { display: none !important; }
   .print-only { display: block !important; }
-  .print-plain { box-shadow: none !important; border: 0 !important; padding: 0 !important; background: none !important; }
+  .print-plain { box-shadow: none !important; border: 0 !important; padding: 0 !important; background: none !important; position: static !important; }
   a { color: inherit; text-decoration: none; }
   li, .avoid-break { break-inside: avoid; }
-  img.recipe-photo { max-height: 55mm; width: auto; }
+  .plate { width: 34mm !important; box-shadow: none; border: 1.2mm solid var(--color-brand-700); }
+  /* Most recipes should fit on one or two sheets. */
+  article > * { margin-top: 5mm !important; }
+  .print-plain h2 { font-size: 15pt; }
+  .print-plain p, .print-plain li { font-size: 10pt !important; line-height: 1.35 !important; }
+  .print-plain li label { padding-block: 1mm; }
+  .print-plain ol > li { margin-block: 0 2.4mm !important; }
+  .print-plain ol .display { font-size: 13pt; }
 }
-.print-only { display: none; }
